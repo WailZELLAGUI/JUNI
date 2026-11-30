@@ -1,3 +1,5 @@
+import type { Season } from '../game/daily';
+
 // Drink recipes. Colours are names of tokens in styles.css (without the leading --).
 
 export type ArtId =
@@ -134,4 +136,130 @@ export const winterDrinks: Drink[] = [
 // New winter drinks take turns with the cosy regulars, starting with gingerbread on 1 December.
 const winterRegulars = ['cappuccino', 'matcha-latte', 'ube-latte', 'mocha', 'hot-chocolate'];
 export const winterMenu: Drink[] = winterDrinks.flatMap((d, i) => [d, drinks.find((r) => r.id === winterRegulars[i])!]);
-export const allDrinks: Drink[] = [...drinks, ...winterDrinks];
+
+// Seasonal specials, and the rose latte for Valentine's week.
+const finish = (options: ArtId[]): Step => ({ kind: 'choose', title: 'Dress it up', hint: 'Add as many as you like.', options, multi: true });
+const latteArt = (options: ArtId[]): Step => ({ kind: 'choose', title: 'Finish with latte art', hint: 'Pick one, or draw your own.', options, multi: false });
+
+export const seasonalDrinks: Drink[] = [
+  {
+    id: 'sakura-latte', name: 'Cherry blossom latte', mixed: 'sakura-milk', foam: 'milk',
+    steps: [pump('Add the cherry blossom syrup', 'sakura'), steam, pour('Pour the warm milk', 0.62), stir('Stir until it turns pink'), latteArt(['flower', 'heart', 'tulip', 'rosetta', 'sugarheart', 'swirl'])],
+    orders: ['A cherry blossom latte, please. Spring is here, and so are you.', 'One cherry blossom latte, as pretty as the girl making it.'],
+  },
+  {
+    id: 'lavender-latte', name: 'Iced honey lavender latte', mixed: 'lavender-milk', foam: 'milk',
+    steps: [ice(), pump('Add the honey lavender syrup', 'lavender'), brew, pour('Pour the cold milk', 0.5), stir('Give it a swirl'), finish(['cream', 'mint', 'drizzle', 'sprinkles', 'sugarheart', 'berries'])],
+    orders: ['An iced honey lavender latte, please. Calm, sweet, and a little fancy, like you.', 'One lavender latte, for a boy who is very in love this spring.'],
+  },
+  {
+    id: 'matcha-lemonade', name: 'Matcha lemonade', mixed: 'lemon-matcha', foam: 'lemonade',
+    steps: [scoop('Scoop the matcha', 'matcha-deep', 'bowl'), whisk, ice(), pour('Pour the lemonade', 0.5, 'lemonade'), pour('Pour the matcha over', 0.24, 'matcha', 'bowl'), finish(['mint', 'berries', 'mango', 'sugarheart', 'sprinkles', 'cream'])],
+    orders: ['A matcha lemonade, please. It is far too hot, and you are far too cute.', 'One matcha lemonade, sour, sweet, and green, my summer favourite.'],
+  },
+  {
+    id: 'peach-tea', name: 'Peach iced tea', mixed: 'peach-tea', foam: 'peach',
+    steps: [ice(), pour('Pour the cold tea', 0.6, 'tea'), pump('Add the peach syrup', 'peach'), stir('Give it a swirl'), finish(['mango', 'mint', 'berries', 'sugarheart', 'sprinkles', 'cream'])],
+    orders: ['A peach iced tea, please. You are a peach, did you know?', 'One peach iced tea, for the hottest day and the sweetest girl.'],
+  },
+  {
+    id: 'pumpkin-latte', name: 'Pumpkin spice latte', mixed: 'pumpkin-milk', foam: 'milk',
+    steps: [brew, pump('Add the pumpkin spice syrup', 'pumpkin'), steam, pour('Pour the steamed milk', 0.5), stir('Give it a gentle stir'), finish(['cream', 'cinnamon', 'drizzle', 'sprinkles', 'gingerman', 'sugarheart'])],
+    orders: ['A pumpkin spice latte, please. It is officially cosy season.', 'One pumpkin spice latte, extra cinnamon, extra love.'],
+  },
+  {
+    id: 'maple-latte', name: 'Maple latte', mixed: 'maple-milk', foam: 'milk',
+    steps: [brew, pump('Add the maple syrup', 'maple'), steam, pour('Pour the steamed milk', 0.5), stir('Give it a gentle stir'), latteArt(['heart', 'rosetta', 'tulip', 'swirl', 'star', 'bear'])],
+    orders: ['A maple latte, please. Golden, warm, and a little sweet, like autumn with you.', 'One maple latte, for the boy who falls for you every single season.'],
+  },
+  {
+    id: 'rose-latte', name: 'Rose latte', mixed: 'rose-milk', foam: 'milk',
+    steps: [pump('Add the rose syrup', 'rose'), steam, pour('Pour the warm milk', 0.62), stir('Stir until it blushes'), latteArt(['heart', 'sugarheart', 'tulip', 'rosetta', 'flower', 'star'])],
+    orders: ['A rose latte, please. It is Valentine\'s week, and I am very much your valentine.', 'One rose latte, pink and sweet, for my forever valentine.'],
+  },
+];
+
+const byId = (ids: string[]) => ids.map((id) => [...drinks, ...winterDrinks, ...seasonalDrinks].find((d) => d.id === id)!);
+export const roseLatte = seasonalDrinks[seasonalDrinks.length - 1];
+
+// What Nini orders in each season. Specials take turns with the regulars.
+// December has its own winter menu, above.
+export const seasonMenus: Record<Season, Drink[]> = {
+  spring: byId(['sakura-latte', 'matcha-latte', 'lavender-latte', 'strawberry-matcha', 'iced-matcha', 'ube-latte', 'strawberry-smoothie', 'cappuccino', 'iced-latte']),
+  summer: byId(['matcha-lemonade', 'iced-matcha', 'peach-tea', 'iced-latte', 'matcha-mango', 'iced-ube', 'mango-smoothie', 'strawberry-smoothie', 'strawberry-matcha']),
+  autumn: byId(['pumpkin-latte', 'cappuccino', 'maple-latte', 'matcha-latte', 'chai-latte', 'ube-latte', 'mocha', 'hot-chocolate', 'iced-latte']),
+  winter: byId(['chai-latte', 'matcha-latte', 'hot-chocolate', 'cappuccino', 'snowy-matcha', 'ube-latte', 'peppermint-mocha', 'mocha']),
+};
+
+// Juju's own drink. She picks the base, hot or iced, and a syrup, and gives it a name.
+export type Base = 'matcha' | 'coffee' | 'ube' | 'chocolate' | 'strawberry' | 'chai';
+export type Sweet = 'none' | 'caramel' | 'honey' | 'peppermint' | 'rose' | 'lavender';
+export type Custom = { name: string; base: Base; iced: boolean; sweet: Sweet };
+
+export const BASES: Record<Base, { label: string; mixed: string }> = {
+  matcha: { label: 'Matcha', mixed: 'matcha-milk' },
+  coffee: { label: 'Coffee', mixed: 'coffee-milk' },
+  ube: { label: 'Ube', mixed: 'ube-milk' },
+  chocolate: { label: 'Chocolate', mixed: 'cocoa-milk' },
+  strawberry: { label: 'Strawberry', mixed: 'straw-milk' },
+  chai: { label: 'Chai', mixed: 'chai-milk' },
+};
+export const SWEETS: Record<Sweet, { label: string; color: string }> = {
+  none: { label: 'No syrup', color: 'milk' },
+  caramel: { label: 'Caramel', color: 'caramel' },
+  honey: { label: 'Honey', color: 'honey' },
+  peppermint: { label: 'Peppermint', color: 'peppermint' },
+  rose: { label: 'Rose', color: 'rose' },
+  lavender: { label: 'Lavender', color: 'lavender' },
+};
+
+export function customDrink(c: Custom): Drink {
+  const steps: Step[] = [];
+  const base: Record<Base, { steps: Step[]; amount: number }> = {
+    matcha: { steps: [scoop('Scoop the matcha', 'matcha-deep', 'bowl'), whisk], amount: 0.24 },
+    coffee: { steps: [brew], amount: 0.2 },
+    ube: { steps: [scoop('Add the ube', 'ube')], amount: 0.14 },
+    chocolate: { steps: [scoop('Add the cocoa', 'cocoa', 'glass', 2, 0.14)], amount: 0.14 },
+    strawberry: { steps: [fruit('Spoon in the strawberries', 'strawberry', 'glass')], amount: 0.2 },
+    chai: { steps: [scoop('Add the chai spice', 'chai', 'glass', 2, 0.12)], amount: 0.12 },
+  };
+  const b = base[c.base];
+  const matcha = c.base === 'matcha';
+  if (matcha) steps.push(...b.steps);
+  if (c.iced) steps.push(ice());
+  if (!matcha) steps.push(...b.steps);
+  const syrup = c.sweet !== 'none' ? 0.05 : 0;
+  if (syrup) steps.push(pump(`Add the ${SWEETS[c.sweet].label.toLowerCase()} syrup`, SWEETS[c.sweet].color));
+  const milk = Math.max(0.3, 0.78 - b.amount - syrup);
+  if (c.iced) steps.push(pour('Pour the cold milk', milk));
+  else steps.push(steam, pour('Pour the warm milk', milk));
+  if (matcha) steps.push(pour('Pour the matcha over', b.amount, 'matcha', 'bowl'));
+  else steps.push(stir('Stir it together'));
+  steps.push(c.iced ? finish(['cream', 'berries', 'mint', 'drizzle', 'sprinkles', 'sugarheart']) : art);
+  const name = c.name.trim() || 'Juju special';
+  return {
+    id: 'custom',
+    name,
+    mixed: BASES[c.base].mixed,
+    foam: 'milk',
+    steps,
+    orders: [
+      `One ${name}, please. The house special, invented by the cutest barista in town.`,
+      `Your famous ${name}, please. Everyone is talking about it.`,
+      `One ${name}. I have been thinking about it all week.`,
+    ],
+  };
+}
+
+export const allDrinks: Drink[] = [...drinks, ...winterDrinks, ...seasonalDrinks];
+
+// Tchipo's puppuccino, for his rare visits. Just milk and cream: no coffee for dogs.
+export const puppuccino: Drink = {
+  id: 'puppuccino', name: 'Tchipo\'s puppuccino', mixed: 'milk', foam: 'milk',
+  steps: [
+    pour('Pour a little warm milk', 0.3),
+    { kind: 'scoop', title: 'Add the whipped cream', hint: 'Three dollops, one tap each.', button: 'Add a dollop', into: 'glass', item: 'powder', color: 'white', count: 3, amount: 0.36 },
+    { kind: 'choose', title: 'Add a little treat', hint: 'Tchipo is watching very closely.', options: ['cream', 'sugarheart', 'sprinkles', 'berries'], multi: true },
+  ],
+  orders: ['Woof.'],
+};

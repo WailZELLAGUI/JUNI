@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Mood, TimeOfDay } from '../game/daily';
+import { Fall, HeartGarland, WindowView } from './Outside';
 import { play } from '../game/sound';
 
 const WINDOW = 'M40 360V195a85 85 0 0 1 170 0V360Z';
@@ -34,6 +35,8 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: 
             <circle className="f-sky" cx="162" cy={sunY - 8} r="24" />
             <g className="f-cream"><circle cx="70" cy="180" r="2" /><circle cx="100" cy="230" r="1.600" /><circle cx="185" cy="270" r="2" /><circle cx="75" cy="290" r="1.600" /></g>
           </>
+        ) : mood.snow ? (
+          <g className="f-white" opacity=".8"><ellipse cx="80" cy="170" rx="40" ry="14" /><ellipse cx="100" cy="160" rx="26" ry="15" /><ellipse cx="176" cy="210" rx="34" ry="11" /></g>
         ) : (
           <circle className="f-sun" cx="150" cy={sunY} r="34" />
         )}
@@ -46,13 +49,8 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: 
             })}
           </g>
         )}
-        {mood.snow && (
-          <g className="snow f-white">
-            {Array.from({ length: 35 }, (_, i) => <circle key={i} cx={50 + (i % 7) * 24} cy={-90 + Math.floor(i / 7) * 110 + (((i % 7) * 37) % 90)} r={2 + ((i % 7) % 3)} />)}
-          </g>
-        )}
-        <ellipse className="f-matcha" cx="90" cy="372" rx="110" ry="50" />
-        <ellipse className="f-matcha-deep" cx="215" cy="382" rx="90" ry="42" />
+        <Fall kind={mood.fall} />
+        <WindowView mood={mood} />
       </g>
       <path className="s s-cream" strokeWidth="9" d={WINDOW} />
       <path className="s s-cream" strokeWidth="5" d="M125 112V360M40 250H210" />
@@ -68,7 +66,7 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: 
       {asleep ? <path className="s s-ink" strokeWidth="1.600" d="M202 328q3 2 6 0" /> : <circle className="f-ink" cx="205" cy="327" r="1.700" />}
       {asleep && <text className="label zzz" x="214" y="312">z z</text>}
       {(mood.festive === 'birthday' || mood.festive === 'newyear') && <><path className="f-pink-deep" d="M194 322l9-20 8 19Z" /><circle className="f-sun" cx="203" cy="301" r="3.500" /></>}
-      {mood.cozy && mood.festive !== 'birthday' && <Beanie />}
+      {mood.festive === 'valentine' ? <path className="f-pink-deep" transform="translate(202 314) scale(.5)" d="M0 14c-17-12-13-24-5-24 4 0 5 4 5 4s1-4 5-4c8 0 12 12-5 24Z" /> : mood.cozy && mood.festive !== 'birthday' && <Beanie />}
       {sparkle && <path className="f-sun sparkle" d="M176 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" />}
       {pets > 0 && (
         <g className="woof" key={pets}>
@@ -152,7 +150,8 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: 
       <rect className="f-wood" x="-300" y="474" width="990" height="8" opacity=".55" />
       <rect className="f-cream" x="-300" y="452" width="990" height="24" />
 
-      {mood.festive === 'christmas' && (
+      {mood.valentine && <HeartGarland x1={20} x2={380} y={96} />}
+      {mood.christmas && (
         <g>
           <circle className="s s-matcha-deep" strokeWidth="9" cx="125" cy="158" r="17" />
           <g className="f-pink-deep"><circle cx="113" cy="150" r="2.500" /><circle cx="137" cy="164" r="2.500" /><circle cx="122" cy="174" r="2.500" /></g>
@@ -206,7 +205,7 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: 
       <path className="f-white" opacity=".22" d="M304 454v-16a36 36 0 0 1 72 0v16Z" /><path className="s s-white" strokeWidth="3" opacity=".85" d="M304 454v-16a36 36 0 0 1 72 0v16" /><circle className="f-white" cx="340" cy="399" r="5" />
       </>}
 
-      {(time === 'morning' || time === 'day') && <path className="f-sun beam" opacity=".17" d="M50 371H215L520 1060H270Z" />}
+      {(time === 'morning' || time === 'day') && !mood.snow && <path className="f-sun beam" opacity=".17" d="M50 371H215L520 1060H270Z" />}
     </svg>
   );
 }

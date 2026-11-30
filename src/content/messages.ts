@@ -155,6 +155,11 @@ export const winterNotes: string[] = [
 
 // Notes for special days, keyed by month-day. These always win over the daily note.
 export const specials: Record<string, { title: string; text: string; order?: string }> = {
+  '02-14': {
+    title: 'Happy Valentine\'s Day',
+    text: 'Happy Valentine\'s Day, my love. Every day is a little bit Valentine\'s Day with you, but today I get to say it extra loudly. I love you.',
+    order: 'A drink for my valentine, please. Actually, make it for you. I just want to watch you smile.',
+  },
   '10-06': {
     title: 'Happy birthday, Juju',
     text: 'Happy birthday, my love. The world got so much better the day you arrived. Today everything is on the house, and all of my heart too.',
@@ -185,4 +190,11 @@ export const specials: Record<string, { title: string; text: string; order?: str
     text: 'Happy New Year, my love. A whole new year of mornings with you. I cannot wait for every one of them.',
     order: 'The first drink of the year, made by the first person in my heart.',
   },
+};
+
+// The love letter waiting after the order on Valentine's Day.
+export const valentineLetter = {
+  kind: 'letter' as const,
+  name: 'A Valentine\'s letter',
+  text: 'My Juju. I do not need a special day to love you, but I like having one to say it properly. You are my best friend, my favourite person, my calm and my excitement all at once. Thank you for every morning, every laugh and every small moment. Be my valentine, this year and every year after.',
 };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MiniCup } from '../art/MiniCup';
-import { allDrinks } from '../content/drinks';
+import { allDrinks, customDrink } from '../content/drinks';
+import { valentineLetter } from '../content/messages';
 import { quickReplies, winterReplies } from '../content/reactions';
 import { Sticker, stickerIds, stickers } from '../art/stickers';
 import { longDate, now } from '../game/daily';
@@ -11,7 +12,7 @@ import { Stamps } from '../scenes/Note';
 const served = (save: Save) => Object.keys(save.days).length;
 export const unlockedRewards = (save: Save) => rewards.slice(0, Math.floor(served(save) / CARD));
 
-function Sheet({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: ReactNode }) {
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     close.current?.focus();
@@ -38,7 +39,8 @@ function Sheet({ title, sub, onClose, children }: { title: string; sub: string; 
 export function LetterBox({ save, onClose }: { save: Save; onClose: () => void }) {
   const days = Object.entries(save.days).sort(([a], [b]) => (a < b ? 1 : -1));
   const sub = days.length === 1 ? '1 note from Nini' : `${days.length} notes from Nini`;
-  const secret = unlockedRewards(save).filter((r) => r.kind === 'letter');
+  const valentines = Object.keys(save.days).filter((k) => k.endsWith('-02-14')).map(() => valentineLetter);
+  const secret = [...unlockedRewards(save).filter((r) => r.kind === 'letter'), ...valentines.slice(0, 1)];
   return (
     <Sheet title="Letter box" sub={sub} onClose={onClose}>
       {secret.length > 0 && (
@@ -73,6 +75,7 @@ export function StickerBook({ save, onClose }: { save: Save; onClose: () => void
   const sets: [string, string[]][] = [
     ['Winter collection', stickerIds.filter((id) => stickers[id].set === 'winter')],
     ['First collection', stickerIds.filter((id) => !stickers[id].set)],
+    ['Rare finds', stickerIds.filter((id) => stickers[id].set === 'rare')],
   ];
   return (
     <Sheet title="Sticker book" sub={`${have} of ${stickerIds.length} collected`} onClose={onClose}>
@@ -122,19 +125,27 @@ export function StampCard({ save, onClose }: { save: Save; onClose: () => void }
   );
 }
 
-const drinkOf = (day: { drink: string; drinkId?: string }) => allDrinks.find((d) => d.id === day.drinkId) ?? allDrinks.find((d) => d.name === day.drink);
+const drinkOf = (day: { drink: string; drinkId?: string }, save: Save) => day.drinkId === 'custom' && save.custom ? customDrink(save.custom) : allDrinks.find((d) => d.id === day.drinkId) ?? allDrinks.find((d) => d.name === day.drink);
 
-export function Album({ save, onClose }: { save: Save; onClose: () => void }) {
+export function Album({ save, onInvent, onClose }: { save: Save; onInvent: () => void; onClose: () => void }) {
   const days = Object.entries(save.days).sort(([a], [b]) => (a < b ? 1 : -1));
   return (
     <Sheet title="Drink album" sub={days.length === 1 ? '1 drink made for Nini' : `${days.length} drinks made for Nini`} onClose={onClose}>
+      <div className="invent-card">
+        {save.custom && <MiniCup drink={customDrink(save.custom)} art={save.custom.iced ? 'cream' : 'heart'} />}
+        <div>
+          <strong>{save.custom ? save.custom.name : 'Your own drink'}</strong>
+          <p className="small">{save.custom ? 'On the menu. Nini orders it every few days.' : 'Invent a drink, and Nini will start ordering it.'}</p>
+        </div>
+        <button type="button" className="btn soft" onClick={onInvent}>{save.custom ? 'Change it' : 'Invent one'}</button>
+      </div>
       {days.length === 0 ? (
         <p className="empty">Every drink you make is kept here, with the art you gave it. Serve today's order to start the album.</p>
       ) : (
         <ul className="album">
           {days.map(([key, day]) => (
             <li key={key}>
-              <MiniCup drink={drinkOf(day)} art={day.art} strokes={day.strokes} />
+              <MiniCup drink={drinkOf(day, save)} art={day.art} strokes={day.strokes} />
               <strong>{day.drink}</strong>
               <span className="small">{new Date(key + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
             </li>

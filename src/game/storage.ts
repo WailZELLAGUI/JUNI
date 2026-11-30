@@ -1,7 +1,21 @@
 // Everything JUNI remembers lives in this one object, saved on the device.
 
 export type DayRecord = { title?: string; note: string; drink: string; drinkId?: string; art: string; strokes?: string[]; sticker: string; reply?: string };
-export type Save = { v: 1; days: Record<string, DayRecord>; stickers: Record<string, number>; bonus?: Record<string, string>; advent?: Record<string, string> };
+import type { Custom } from '../content/drinks';
+
+export type Save = {
+  v: 1;
+  days: Record<string, DayRecord>;
+  stickers: Record<string, number>;
+  bonus?: Record<string, string>;
+  advent?: Record<string, string>;
+  // Juju's own drink, if she has invented one.
+  custom?: Custom;
+  // New Year wishes, by the year they were written in.
+  wishes?: Record<string, string[]>;
+  // Days Tchipo got his puppuccino.
+  visits?: Record<string, string>;
+};
 
 const KEY = 'juni.save.v1';
 const empty = (): Save => ({ v: 1, days: {}, stickers: {} });

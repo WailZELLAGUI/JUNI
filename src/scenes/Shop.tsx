@@ -26,7 +26,10 @@ type Props = {
   tree?: Tree;
   // Tchipo's find for today, if he has one and it has not been collected.
   bonus?: string;
-  found?: string;
+  found?: { id: string; text: string };
+  // Tchipo is waiting for his puppuccino.
+  visitor?: boolean;
+  onVisit: () => void;
   onPet: () => void;
   onSkip?: () => void;
   onStart: () => void;
@@ -34,7 +37,7 @@ type Props = {
   onOpen: (sheet: SheetId) => void;
 };
 
-export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, found, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
+export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, found, visitor, onVisit, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
   const [sound, setSoundState] = useState<Level>(soundLevel);
   // The door bell, as Nini reaches the counter.
   useEffect(() => {
@@ -62,9 +65,9 @@ export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, 
       <p className="date">{longDate(plan.key)}</p>
 
       {found && (
-        <div className="found" key={found} role="status">
-          <Sticker id={found} />
-          <p><strong>Tchipo found something.</strong> {stickers[found]?.name} is in your sticker book.</p>
+        <div className="found" key={found.id + found.text} role="status">
+          <Sticker id={found.id} />
+          <p><strong>{found.text}</strong> {stickers[found.id]?.name} is in your sticker book.</p>
         </div>
       )}
 
@@ -79,7 +82,13 @@ export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, 
       ) : (
         <>
           <div className={served ? 'slip' : 'slip late'} key={served ? 'served' : 'order'}>
-            {served ? (
+            {served && visitor ? (
+              <>
+                <span className="small">A small visitor</span>
+                <span className="what">Tchipo is sitting at the counter, wagging. He would like a puppuccino.</span>
+                <button type="button" className="btn" onClick={onVisit}>Make it for Tchipo</button>
+              </>
+            ) : served ? (
               <>
                 <span className="small">Today's order is served</span>
                 <span className="what">Nini left happy. Come back tomorrow for a new order.</span>

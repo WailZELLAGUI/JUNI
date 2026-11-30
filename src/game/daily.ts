@@ -1,6 +1,6 @@
 import { notes, specials, winterNotes } from '../content/messages';
-import { drinks, winterMenu, type Drink } from '../content/drinks';
-import { stickerIds } from '../art/stickers';
+import { customDrink, roseLatte, seasonMenus, winterMenu, type Drink } from '../content/drinks';
+import { commonStickerIds as stickerIds } from '../art/stickers';
 import type { Save } from './storage';
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
@@ -59,7 +59,30 @@ function shuffled<T>(items: T[], seed: number): T[] {
   return out;
 }
 
-export type Mood = { rain: boolean; snow: boolean; festive: 'christmas' | 'birthday' | 'newyear' | null; lucky: boolean; cozy: boolean };
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type Fall = 'snow' | 'petals' | 'leaves' | null;
+export type Mood = {
+  season: Season;
+  rain: boolean;
+  snow: boolean;
+  // What drifts past the window today.
+  fall: Fall;
+  festive: 'christmas' | 'birthday' | 'newyear' | 'valentine' | null;
+  // December: the tree, the wreath, the lights and the advent calendar.
+  christmas: boolean;
+  // Valentine's week, 8 to 14 February.
+  valentine: boolean;
+  lucky: boolean;
+  // Beanie and scarf weather, December to February.
+  cozy: boolean;
+  // A rare day when Tchipo orders his own puppuccino.
+  visitor: boolean;
+};
+
+export function seasonOf(key: string): Season {
+  const m = Number(key.slice(5, 7));
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+}
 
 // December is winter at JUNI: snow every day, the winter menu, the tree and the advent calendar.
 export const isDecember = (key: string) => key.slice(5, 7) === '12';
@@ -69,11 +92,16 @@ export function moodFor(key: string): Mood {
   const n = dayNumber(key);
   const [, m, d] = key.split('-').map(Number);
   const md = key.slice(5);
-  const festive = md === '10-06' || md === '12-23' ? 'birthday' : m === 12 ? 'christmas' : md === '01-01' ? 'newyear' : null;
-  const winter = m === 12 || m === 1 || m === 2;
-  const snow = m === 12 || (winter && rng(n * 7 + 3)() < 0.3);
-  const rain = !snow && !festive && rng(n * 11 + 1)() < 0.2;
-  return { rain, snow, festive, lucky: rng(n * 13 + 5)() < 0.3, cozy: m === 12 };
+  const season = seasonOf(key);
+  const valentine = m === 2 && d >= 8 && d <= 14;
+  const festive = md === '10-06' || md === '12-23' ? 'birthday' : m === 12 ? 'christmas' : md === '01-01' ? 'newyear' : valentine ? 'valentine' : null;
+  const snow = m === 12 || (season === 'winter' && rng(n * 7 + 3)() < 0.3);
+  const petals = season === 'spring' && rng(n * 19 + 2)() < 0.5;
+  const leaves = season === 'autumn' && rng(n * 23 + 4)() < 0.5;
+  const rain = !snow && !festive && !petals && !leaves && rng(n * 11 + 1)() < 0.2;
+  const fall: Fall = snow ? 'snow' : petals ? 'petals' : leaves ? 'leaves' : null;
+  const visitor = !specials[md] && rng(n * 17 + 9)() < 0.1;
+  return { season, rain, snow, fall, festive, christmas: m === 12, valentine, lucky: rng(n * 13 + 5)() < 0.3, cozy: season === 'winter', visitor };
 }
 
 // The sticker Tchipo brings on a lucky day: one Juju does not have yet, if any are left.
@@ -88,8 +116,14 @@ export function planFor(key: string, save: Save): Plan {
   const n = dayNumber(key);
   const special = specials[key.slice(5)];
   // The menu runs in one fixed shuffled order, so the same drink never comes twice in a row.
-  const menu = isDecember(key) ? winterMenu : drinks;
-  const drink = isDecember(key) ? menu[(n - dayNumber(key.slice(0, 4) + '-12-01')) % menu.length] : shuffled(menu, 97)[n % menu.length];
+  const md = key.slice(5);
+  const valentine = md >= '02-08' && md <= '02-14';
+  const menu = isDecember(key) ? winterMenu : seasonMenus[seasonOf(key)];
+  let drink = isDecember(key) ? menu[(n - dayNumber(key.slice(0, 4) + '-12-01')) % menu.length] : menu[n % menu.length];
+  // Valentine's week brings the rose latte every other day, and always on the 14th.
+  if (valentine && (md === '02-14' || n % 2 === 0)) drink = roseLatte;
+  // Every sixth day or so, Nini orders the drink Juju invented.
+  else if (save.custom && !special && n % 6 === 3) drink = customDrink(save.custom);
   const order = special?.order ?? drink.orders[Math.floor(n / menu.length) % drink.orders.length];
 
   const seen = new Set(Object.entries(save.days).filter(([k]) => k !== key).map(([, d]) => d.note));

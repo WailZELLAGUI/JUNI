@@ -103,7 +103,7 @@ function Pourer({ from, color }: { from: 'pitcher' | 'bowl' | 'blender'; color: 
   );
 }
 
-export function Make({ drink, onServe }: { drink: Drink; onServe: (art: string, strokes: string[]) => void }) {
+export function Make({ drink, forName = 'Nini', onServe }: { drink: Drink; forName?: string; onServe: (art: string, strokes: string[]) => void }) {
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [holding, setHolding] = useState(false);
@@ -434,7 +434,7 @@ export function Make({ drink, onServe }: { drink: Drink; onServe: (art: string, 
       </svg>
 
       <div className="make-top">
-        <p className="small">For Nini</p>
+        <p className="small">For {forName}</p>
         <h1 className="make-name">{drink.name}</h1>
         <div className="pips" aria-label={`Step ${index + 1} of ${drink.steps.length}`}>
           {drink.steps.map((_, i) => (
@@ -492,7 +492,7 @@ export function Make({ drink, onServe }: { drink: Drink; onServe: (art: string, 
               </button>
             </div>
             <button type="button" className="btn" disabled={!picks.length && !strokes.length} onClick={() => onServe([...(step.multi ? STACK.filter((id) => picks.includes(id)) : picks), ...(strokes.length ? ['drawn'] : [])].join('+'), strokes)}>
-              Serve it to Nini
+              Serve it to {forName}
             </button>
           </>
         )}

@@ -53,6 +53,23 @@
   --chai-milk: #dcb791;
   --cinnamon: #9a5a2e;
   --snowsky: #e6ecf0;
+  /* seasons */
+  --sakura: #f2a9c0;
+  --sakura-milk: #f7d3dc;
+  --lavender: #b9a3d6;
+  --lavender-milk: #ddd0e8;
+  --lemonade: #f6e7a1;
+  --lemon-matcha: #d6dc95;
+  --tea: #c98d4e;
+  --peach: #f6b38f;
+  --peach-tea: #e9a774;
+  --pumpkin: #e08a3c;
+  --pumpkin-milk: #e2b07f;
+  --maple: #b9772f;
+  --maple-milk: #d8ac7a;
+  --rose: #e98ea4;
+  --rose-milk: #f3c6cf;
+  --honey: #e9b949;
   --steel: #d5d6cf;
   --caramel: #c98a3c;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
@@ -66,6 +83,7 @@
 [data-time="evening"] { --sky: #f8cdbf; --sun: #f4a56f; }
 [data-time="night"] { --sky: #575a7c; }
 [data-rain]:not([data-time="night"]) { --sky: #dfe4e0; --sun: #ece2c4; }
+[data-snow][data-time="morning"], [data-snow][data-time="day"] { --sky: var(--snowsky); }
 
 html, body, #root { height: 100%; }
 html, body { overflow: clip; }
@@ -172,6 +190,24 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 .album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5cqw 3cqw; }
 .album li { display: grid; gap: .600cqw; justify-items: center; text-align: center; font-size: 3.500cqw; line-height: 1.2; }
 .minicup { display: block; width: 100%; height: auto; }
+
+/* new year wishes */
+.wishes { gap: 4cqw; }
+.center { text-align: center; }
+.wish-list { display: grid; gap: 1.500cqw; padding-left: 5cqw; list-style: disc; }
+.wish-list .note-text { font-size: 6.400cqw; }
+.wish-fields { width: 100%; display: grid; gap: 2.600cqw; }
+.wish-fields input, .sheet input[type="text"] { font: inherit; font-size: 16px; color: var(--ink); background: var(--white); border: 2px solid var(--cream-deep); border-radius: 3.500cqw; padding: 3cqw 3.500cqw; -webkit-user-select: text; user-select: text; min-width: 0; }
+.wish-fields input:focus-visible, .sheet input[type="text"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.seal { width: 44cqw; height: auto; }
+
+/* invent a drink */
+.invent-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3cqw; align-items: center; background: var(--white); border-radius: 4cqw; padding: 3.500cqw 4cqw; }
+.invent-card .minicup { width: 14cqw; }
+.invent-card:not(:has(.minicup)) { grid-template-columns: minmax(0, 1fr) auto; }
+.invent-card p { margin-top: .600cqw; }
+.invent-cup { width: 34cqw; justify-self: center; }
+.btn.soft:disabled { opacity: .4; }
 
 /* the advent calendar */
 .advent { background: var(--wall); display: grid; align-content: center; justify-items: center; gap: 4cqw; padding: 0 7cqw; box-shadow: 0 0 0 100vmax var(--wall); }
@@ -281,7 +317,10 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
   .sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.2s ease-in-out infinite; }
   .hearts { animation: floatup 2.4s ease-out infinite; }
   .zzz { animation: twinkle 2.6s ease-in-out infinite; }
-  .snow-all { animation: snowall 9s linear infinite; }
+  .fall { animation: snow 6s linear infinite; }
+  .fall-wide { animation: snowall 9s linear infinite; }
+  .fall.petals, .fall.leaves { animation: drift 7s linear infinite; }
+  .fall-wide.petals, .fall-wide.leaves { animation: driftwide 10s linear infinite; }
   .ornament { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--ease) both; }
   .star-on { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
   .door.today:not(.open) { animation: nudge 1.6s ease-in-out infinite; }
@@ -320,3 +359,5 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 @keyframes found { 0% { opacity: 0; transform: translateY(-10px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes snowall { to { transform: translateY(130px); } }
 @keyframes nudge { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes drift { to { transform: translate(-30px, 110px); } }
+@keyframes driftwide { to { transform: translate(-40px, 130px); } }

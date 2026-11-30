@@ -13,7 +13,7 @@ const face = (
   </>
 );
 
-export const stickers: Record<string, { name: string; art: ReactNode; set?: 'winter' }> = {
+export const stickers: Record<string, { name: string; art: ReactNode; set?: 'winter' | 'rare' }> = {
   heart: { name: 'Big heart', art: <path className="f-pink-deep" transform="scale(2.400) translate(0 -2)" d={HEART} /> },
   sun: { name: 'Morning sun', art: <><circle className="f-sun" r="31" />{face}</> },
   matcha: {
@@ -335,9 +335,24 @@ export const stickers: Record<string, { name: string; art: ReactNode; set?: 'win
       </>
     ),
   },
+  // Rare finds.
+  puppuccino: {
+    name: 'Puppuccino', set: 'rare',
+    art: (
+      <>
+        <path className="f-white" d="M-24 -6h48l-6 40h-36Z" />
+        <g className="f-white"><circle cx="-12" cy="-10" r="12" /><circle cx="12" cy="-10" r="12" /><circle cy="-22" r="13" /></g>
+        <rect className="f-pink" x="-22" y="6" width="44" height="12" />
+        <g className="f-dog" transform="translate(0 25) scale(.8)"><circle cx="0" cy="3" r="6" /><circle cx="-7" cy="-5" r="3" /><circle cx="0" cy="-8" r="3" /><circle cx="7" cy="-5" r="3" /></g>
+        <path className="f-pink-deep" transform="translate(16 -32) scale(.5)" d="M0 14c-17-12-13-24-5-24 4 0 5 4 5 4s1-4 5-4c8 0 12 12-5 24Z" />
+      </>
+    ),
+  },
 };
 
 export const stickerIds = Object.keys(stickers);
+// Rare stickers only come from special moments, never as the daily reward.
+export const commonStickerIds = stickerIds.filter((id) => stickers[id].set !== 'rare');
 
 export function Sticker({ id, wobble }: { id: string; wobble?: boolean }) {
   const s = stickers[id];
