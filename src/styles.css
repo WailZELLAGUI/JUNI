@@ -42,6 +42,17 @@
   --skin: #e2b188;
   --dog: #b0703f;
   --hair: #2a211e;
+  /* winter */
+  --berry: #cf5f66;
+  --gingerbread: #a0612f;
+  --ginger-milk: #d4a77c;
+  --peppermint: #f4c3c8;
+  --snow-matcha: #cfe0b8;
+  --white-choc: #f6ead6;
+  --chai: #b77945;
+  --chai-milk: #dcb791;
+  --cinnamon: #9a5a2e;
+  --snowsky: #e6ecf0;
   --steel: #d5d6cf;
   --caramel: #c98a3c;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
@@ -162,6 +173,23 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 .album li { display: grid; gap: .600cqw; justify-items: center; text-align: center; font-size: 3.500cqw; line-height: 1.2; }
 .minicup { display: block; width: 100%; height: auto; }
 
+/* the advent calendar */
+.advent { background: var(--wall); display: grid; align-content: center; justify-items: center; gap: 4cqw; padding: 0 7cqw; box-shadow: 0 0 0 100vmax var(--wall); }
+.advent-head { text-align: center; display: grid; gap: 1cqw; }
+.advent-head h1 { font-size: 8cqw; color: var(--matcha-deep); }
+.doors { width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2cqw; }
+.door { aspect-ratio: 1; min-width: 0; border: 0; border-radius: 3cqw; font: inherit; font-family: var(--font-display); font-weight: 700; font-size: 4.400cqw; color: var(--ink); background: var(--cream); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1.200cqw 0 var(--cream-deep); transition: transform .16s var(--ease), background-color .2s linear; }
+.door:active { transform: translateY(1px) scale(.96); }
+.door:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; transition: none; }
+.door.ready { background: var(--pink); }
+.door.locked { color: var(--wood); background: var(--wall-deep); box-shadow: none; }
+.door.open { background: var(--white); box-shadow: 0 1.200cqw 0 var(--cream-deep); }
+.door.on { outline: 3px solid var(--matcha-deep); outline-offset: 2px; }
+.bauble { width: 52%; aspect-ratio: 1; border-radius: 50%; box-shadow: inset -1.200cqw -1.200cqw 0 color-mix(in srgb, var(--shadow) 15%, transparent); }
+.door-note { width: 100%; min-height: 34cqw; display: grid; align-content: center; text-align: center; }
+.door-note .note-card { text-align: left; transform: rotate(-.8deg); }
+.door-note .note-text { font-size: 6.600cqw; }
+
 /* stamps and gifts */
 .stamps { display: flex; gap: 2.4cqw; justify-content: center; }
 .stamp { width: 11cqw; height: 11cqw; border-radius: 50%; box-sizing: border-box; border: 2px dashed var(--wood); display: grid; place-items: center; }
@@ -180,6 +208,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 .test .btn { font-size: 3.4cqw; min-height: 32px; opacity: .85; }
 
 /* letter box and sticker book */
+.book-set { display: grid; gap: 3cqw; }
+.book-set h3 { margin: 0; font-family: var(--font-display); font-size: 5cqw; display: flex; justify-content: space-between; align-items: baseline; }
 .sheet-back { position: absolute; inset: 0; background: color-mix(in srgb, var(--shadow) 38%, transparent); display: grid; align-items: end; }
 .sheet { max-height: 88%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--cream); border-radius: 7cqw 7cqw 0 0; padding: 6cqw 6cqw calc(8cqw + env(safe-area-inset-bottom, 0px)); display: grid; gap: 5cqw; align-content: start; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 4cqw; }
@@ -201,12 +231,13 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 .f-wall{fill:var(--wall)} .f-wall-deep{fill:var(--wall-deep)} .f-sky{fill:var(--sky)} .f-sun{fill:var(--sun)}
 .f-matcha{fill:var(--matcha)} .f-matcha-deep{fill:var(--matcha-deep)} .f-matcha-pale{fill:var(--matcha-pale)}
 .f-cream{fill:var(--cream)} .f-cream-deep{fill:var(--cream-deep)} .f-white{fill:var(--white)}
+.f-berry{fill:var(--berry)} .f-ube{fill:var(--ube)} .st-sky{stroke:var(--ube)}
 .f-pink{fill:var(--pink)} .f-pink-deep{fill:var(--pink-deep)} .f-wood{fill:var(--wood)} .f-wood-pale{fill:var(--wood-pale)}
 .f-bake{fill:var(--bake)} .f-ink{fill:var(--ink)} .f-skin{fill:var(--skin)} .f-dog{fill:var(--dog)} .f-hair{fill:var(--hair)} .f-steel{fill:var(--steel)} .f-pink-pale{fill:var(--pink-pale)}
 .ice{opacity:.6;stroke:var(--white);stroke-width:2}
 .s{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .s-cream{stroke:var(--cream)} .s-white{stroke:var(--white)} .s-wood{stroke:var(--wood)} .s-pink{stroke:var(--pink)}
-.s-ink{stroke:var(--ink)} .s-dog{stroke:var(--dog)} .s-hair{stroke:var(--hair)} .s-steel{stroke:var(--steel)} .s-matcha-deep{stroke:var(--matcha-deep)} .st-sun{stroke:var(--sun)}
+.s-ink{stroke:var(--ink)} .s-dog{stroke:var(--dog)} .s-hair{stroke:var(--hair)} .s-steel{stroke:var(--steel)} .s-matcha-deep{stroke:var(--matcha-deep)} .s-matcha{stroke:var(--matcha)} .st-sun{stroke:var(--sun)}
 .fl-white{flood-color:var(--white)} .fl-shadow{flood-color:var(--shadow)}
 
 /* Tchipo */
@@ -250,6 +281,11 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
   .sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.2s ease-in-out infinite; }
   .hearts { animation: floatup 2.4s ease-out infinite; }
   .zzz { animation: twinkle 2.6s ease-in-out infinite; }
+  .snow-all { animation: snowall 9s linear infinite; }
+  .ornament { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--ease) both; }
+  .star-on { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
+  .door.today:not(.open) { animation: nudge 1.6s ease-in-out infinite; }
+  .door.open.on .bauble { animation: pop .45s var(--ease) both; }
   .hi { animation: hi .5s 2.1s var(--ease) both; }
   .twinkle circle { animation: twinkle 2.4s ease-in-out infinite; }
   .twinkle circle:nth-child(2n) { animation-delay: -1.2s; }
@@ -282,3 +318,5 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 @keyframes snow { to { transform: translateY(110px); } }
 @keyframes floatup { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; translate: 0 -26px; } }
 @keyframes found { 0% { opacity: 0; transform: translateY(-10px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes snowall { to { transform: translateY(130px); } }
+@keyframes nudge { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }

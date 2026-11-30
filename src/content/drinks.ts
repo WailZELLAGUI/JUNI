@@ -2,10 +2,11 @@
 
 export type ArtId =
   | 'heart' | 'rosetta' | 'tulip' | 'bear' | 'flower' | 'swirl'
-  | 'cream' | 'berries' | 'mango' | 'mint' | 'drizzle' | 'sprinkles' | 'marshmallows' | 'cocoa' | 'sugarheart';
+  | 'cream' | 'berries' | 'mango' | 'mint' | 'drizzle' | 'sprinkles' | 'marshmallows' | 'cocoa' | 'sugarheart'
+  | 'tree' | 'snowflake' | 'star' | 'cinnamon' | 'candycane' | 'gingerman';
 
 export type Vessel = 'glass' | 'bowl' | 'blender';
-export type Item = 'powder' | 'strawberry' | 'mango' | 'ice';
+export type Item = 'powder' | 'syrup' | 'strawberry' | 'mango' | 'ice';
 
 export type Step =
   | { kind: 'scoop'; title: string; hint: string; button: string; into: Vessel; item: Item; color: string; count: number; amount: number }
@@ -20,6 +21,8 @@ const scoop = (title: string, color: string, into: Vessel = 'glass', count = 2, 
   ({ kind: 'scoop', title, hint: `${words[count]} scoops, one tap each.`, button: 'Add a scoop', into, item: 'powder', color, count, amount });
 const fruit = (title: string, item: 'strawberry' | 'mango', into: Vessel): Step =>
   ({ kind: 'scoop', title, hint: 'Three pieces, one tap each.', button: 'Add a piece', into, item, color: item === 'mango' ? 'mango' : 'straw', count: 3, amount: 0.2 });
+const pump = (title: string, color: string, count = 2): Step =>
+  ({ kind: 'scoop', title, hint: `${words[count]} pumps, one tap each.`, button: 'Add a pump', into: 'glass', item: 'syrup', color, count, amount: 0.05 });
 const ice = (into: Vessel = 'glass', count = 3): Step =>
   ({ kind: 'scoop', title: 'Drop in the ice', hint: `${words[count]} cubes, one tap each.`, button: 'Add a cube', into, item: 'ice', color: 'white', count, amount: 0 });
 const pour = (title: string, amount: number, color = 'milk', from: 'pitcher' | 'bowl' | 'blender' = 'pitcher', into: 'glass' | 'blender' = 'glass'): Step =>
@@ -95,3 +98,40 @@ export const drinks: Drink[] = [
     orders: ['A mango smoothie, please. I need something as bright as you.', 'One mango smoothie, pure sunshine.'],
   },
 ];
+
+// The winter menu, served all through December instead of the usual one.
+const winterArt: Step = { kind: 'choose', title: 'Finish with latte art', hint: 'Pick one, or draw your own.', options: ['tree', 'snowflake', 'heart', 'star', 'rosetta', 'bear'], multi: false };
+const winterTop = (options: ArtId[]): Step => ({ kind: 'choose', title: 'Dress it up for winter', hint: 'Add as many as you like.', options, multi: true });
+
+export const winterDrinks: Drink[] = [
+  {
+    id: 'gingerbread-latte', name: 'Gingerbread latte', mixed: 'ginger-milk', foam: 'milk',
+    steps: [brew, pump('Add the gingerbread syrup', 'gingerbread'), steam, pour('Pour the steamed milk', 0.5), stir('Give it a gentle stir'), winterArt],
+    orders: ['A gingerbread latte, please. It smells like Christmas, and like you.', 'One gingerbread latte, warm and spicy, the way winter should be.'],
+  },
+  {
+    id: 'peppermint-mocha', name: 'Peppermint mocha', mixed: 'cocoa-milk', foam: 'milk',
+    steps: [brew, scoop('Add the cocoa', 'cocoa', 'glass', 2, 0.1), pump('Add the peppermint syrup', 'peppermint'), steam, pour('Pour the steamed milk', 0.4), stir('Stir it together'), winterTop(['cream', 'candycane', 'drizzle', 'cocoa', 'marshmallows', 'sugarheart'])],
+    orders: ['A peppermint mocha, please. Chocolate, mint, and a little kiss on the side.', 'One peppermint mocha for a cold boy with a warm heart.'],
+  },
+  {
+    id: 'snowy-matcha', name: 'White chocolate matcha', mixed: 'snow-matcha', foam: 'milk',
+    steps: [scoop('Scoop the matcha', 'matcha-deep', 'bowl'), whisk, scoop('Add the white chocolate', 'white-choc', 'glass', 2, 0.1), steam, pour('Pour the warm milk', 0.46), pour('Pour the matcha over', 0.2, 'matcha', 'bowl'), winterArt],
+    orders: ['A white chocolate matcha, please. Green and snowy, like a winter garden.', 'One snowy matcha, the cosiest drink on the menu, made by the cosiest girl.'],
+  },
+  {
+    id: 'chai-latte', name: 'Chai latte', mixed: 'chai-milk', foam: 'milk',
+    steps: [scoop('Add the chai spice', 'chai', 'glass', 2, 0.12), steam, pour('Pour the warm milk', 0.6), stir('Stir until it is spiced'), winterTop(['cream', 'cinnamon', 'gingerman', 'drizzle', 'sprinkles', 'sugarheart'])],
+    orders: ['A chai latte, please. Cinnamon, warmth, and five minutes of you.', 'One chai latte, extra spice, like my girl.'],
+  },
+  {
+    id: 'candycane-cocoa', name: 'Candy cane hot chocolate', mixed: 'cocoa-milk', foam: 'milk',
+    steps: [scoop('Add the cocoa', 'cocoa', 'glass', 2, 0.16), pump('Add the peppermint syrup', 'peppermint'), steam, pour('Pour the hot milk', 0.52), stir('Stir until it is silky'), winterTop(['marshmallows', 'candycane', 'cream', 'gingerman', 'sprinkles', 'cocoa'])],
+    orders: ['A candy cane hot chocolate, please. I have been very good this year.', 'One hot chocolate with all the Christmas things on top. Surprise me.'],
+  },
+];
+
+// New winter drinks take turns with the cosy regulars, starting with gingerbread on 1 December.
+const winterRegulars = ['cappuccino', 'matcha-latte', 'ube-latte', 'mocha', 'hot-chocolate'];
+export const winterMenu: Drink[] = winterDrinks.flatMap((d, i) => [d, drinks.find((r) => r.id === winterRegulars[i])!]);
+export const allDrinks: Drink[] = [...drinks, ...winterDrinks];

@@ -125,6 +125,34 @@ export const notes: Record<string, string[]> = {
   ],
 };
 
+// Notes for December. They are used first, all through the month, then the usual ones come back.
+export const winterNotes: string[] = [
+  'Good morning, my love. It is cold outside, so I am sending you the warmest hug I have.',
+  'December is my favourite month, mostly because I get to spend it loving you.',
+  'If you feel cold today, that is just the universe telling you to come closer to me.',
+  'Wrap up warm, pretty girl. Scarf, gloves, and my love, in that order.',
+  'Every Christmas light in the city is a little less bright than you.',
+  'Hot drinks, cold noses, and you. That is the whole winter I need.',
+  'I made a Christmas list. It just says your name, over and over.',
+  'Some people wait all year for Christmas. I just wait for mornings with you.',
+  'It might be grey outside, but in here it is golden, because you are here.',
+  'Good morning, snowflake. One of a kind, like I always say.',
+  'This winter, let me be your blanket, your hot chocolate, and your favourite person.',
+  'The shop smells of cinnamon, Tchipo is in his beanie, and you are smiling. Perfect December.',
+  'I do not need presents under the tree this year. I already got the best one.',
+  'Cold hands, warm heart. Give me your hands, I will keep them.',
+  'Good morning, my Juju. Let us make this December the cosiest one yet.',
+  'Every year with you feels like it was made just for us.',
+  'Snow, lights, music, you. My four favourite things this month. Not in that order. You are first.',
+  'If Santa asks, you have been very, very good this year. I will vouch for you.',
+  'The nights are long, but every one of them ends with another morning with you.',
+  'Thank you for being the warmest part of my winter.',
+  'A cosy reminder: you are loved in every season, but especially this one.',
+  'If I could wrap up this year and give it to you, I would add a bow that says thank you.',
+  'Let us make a deal. You bring the smile, I will bring the hot chocolate.',
+  'Wherever you spend Christmas, my heart is spending it with you.',
+];
+
 // Notes for special days, keyed by month-day. These always win over the daily note.
 export const specials: Record<string, { title: string; text: string; order?: string }> = {
   '10-06': {
@@ -137,10 +165,20 @@ export const specials: Record<string, { title: string; text: string; order?: str
     text: 'It is my birthday today, and I already have the best gift. It is you. Thank you for being mine.',
     order: 'A birthday drink for me, made by my favourite person.',
   },
+  '12-24': {
+    title: 'Christmas Eve',
+    text: 'It is Christmas Eve, my love. The tree is full, the shop is glowing, and I am counting the hours until tomorrow with you.',
+    order: 'Something sweet for Christmas Eve, please. Make it as cosy as you are.',
+  },
   '12-25': {
     title: 'Merry Christmas',
     text: 'Merry Christmas, my Juju. You are the warmest, brightest part of my winter.',
     order: 'Something warm for Christmas morning, please.',
+  },
+  '12-31': {
+    title: 'The last morning of the year',
+    text: 'The last morning of the year, and I spent every single one of them loving you. Thank you for this year, Juju. Let us make the next one even better.',
+    order: 'One last drink of the year, please, from my favourite person of the year.',
   },
   '01-01': {
     title: 'Happy New Year',

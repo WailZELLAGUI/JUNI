@@ -2,16 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CARD, rewards } from './content/rewards';
 import { reactions } from './content/reactions';
 import { StickerDefs } from './art/stickers';
-import { bonusSticker, dateKey, moodFor, now, planFor, timeOfDay } from './game/daily';
+import { bonusSticker, dateKey, isDecember, moodFor, now, planFor, timeOfDay } from './game/daily';
 import { clear, load, store, type Save } from './game/storage';
 import { play } from './game/sound';
 import { Home } from './scenes/Home';
 import { Shop, type SheetId } from './scenes/Shop';
 import { Make } from './scenes/Make';
 import { Gift, Note } from './scenes/Note';
+import { Advent } from './scenes/Advent';
 import { Album, LetterBox, Reply, StampCard, StickerBook, unlockedRewards } from './ui/Sheets';
 
-type Phase = 'home' | 'shop' | 'make' | 'sip' | 'note' | 'gift';
+type Phase = 'home' | 'shop' | 'make' | 'sip' | 'note' | 'gift' | 'advent';
 
 // Adding ?reset to the link starts the shop from an empty save.
 if (new URLSearchParams(location.search).has('reset')) clear();
@@ -70,6 +71,18 @@ export function App() {
   };
 
   const gift = reward && count % CARD === 0 ? rewards[count / CARD - 1] : undefined;
+
+  // December: the advent calendar and the tree it decorates.
+  const december = isDecember(key);
+  const year = key.slice(0, 4);
+  const dom = Number(key.slice(8));
+  const opened = new Set(Object.keys(save.advent ?? {}).filter((k) => k.startsWith(year + '-')).map((k) => Number(k.slice(5))));
+  const adventDue = december && dom <= 24 && !!record && !opened.has(dom);
+  const allDoors = Array.from({ length: 24 }, (_, i) => i + 1);
+  const tree = december
+    ? { ornaments: dom >= 25 ? allDoors : [...opened].sort((a, b) => a - b), star: dom >= 25 || opened.size >= 24, onOpen: () => { play('pop'); setPhase('advent'); } }
+    : undefined;
+  const openDoor = (door: number) => commit({ ...save, advent: { ...save.advent, [`${year}-${String(door).padStart(2, '0')}`]: key } });
   const closeSheet = useCallback(() => setSheet(null), []);
   const picked = record?.art.split('+') ?? [];
   const line = reactions[picked.includes('drawn') ? 'drawn' : picked[0]] ?? 'This is the best one yet.';
@@ -97,7 +110,7 @@ export function App() {
       <StickerDefs />
       <div className="frame">
         {phase === 'home' && (
-          <Home time={time} dateKey={key} served={!!record} onOpen={() => { play('pop'); setPhase('shop'); }} />
+          <Home time={time} mood={mood} dateKey={key} served={!!record} onOpen={() => { play('pop'); setPhase('shop'); }} />
         )}
         {(phase === 'shop' || phase === 'sip') && (
           <Shop
@@ -109,6 +122,7 @@ export function App() {
             nini={record ? (leaving ? 'out' : 'gone') : 'in'}
             decor={decor}
             sip={phase === 'sip' ? { line, color: plan.drink.mixed } : undefined}
+            tree={tree}
             bonus={bonus}
             found={found}
             onPet={pet}
@@ -133,10 +147,11 @@ export function App() {
             stamps={count % CARD || CARD}
             reply={record?.reply}
             onReply={() => setSheet('reply')}
-            onClose={() => setPhase(gift ? 'gift' : 'shop')}
+            onClose={() => setPhase(gift ? 'gift' : adventDue ? 'advent' : 'shop')}
           />
         )}
-        {phase === 'gift' && gift && <Gift reward={gift} onClose={() => setPhase('shop')} />}
+        {phase === 'gift' && gift && <Gift reward={gift} onClose={() => setPhase(adventDue ? 'advent' : 'shop')} />}
+        {phase === 'advent' && <Advent today={Math.min(dom, 24)} served={!!record} opened={opened} onOpenDoor={openDoor} onClose={() => setPhase('shop')} />}
       </div>
       {sheet === 'letters' && <LetterBox save={save} onClose={closeSheet} />}
       {sheet === 'stickers' && <StickerBook save={save} onClose={closeSheet} />}

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MiniCup } from '../art/MiniCup';
-import { drinks } from '../content/drinks';
-import { quickReplies } from '../content/reactions';
+import { allDrinks } from '../content/drinks';
+import { quickReplies, winterReplies } from '../content/reactions';
 import { Sticker, stickerIds, stickers } from '../art/stickers';
-import { longDate } from '../game/daily';
+import { longDate, now } from '../game/daily';
 import type { Save } from '../game/storage';
 import { CARD, rewards } from '../content/rewards';
 import { Stamps } from '../scenes/Note';
@@ -70,19 +70,28 @@ export function LetterBox({ save, onClose }: { save: Save; onClose: () => void }
 
 export function StickerBook({ save, onClose }: { save: Save; onClose: () => void }) {
   const have = stickerIds.filter((id) => save.stickers[id]).length;
+  const sets: [string, string[]][] = [
+    ['Winter collection', stickerIds.filter((id) => stickers[id].set === 'winter')],
+    ['First collection', stickerIds.filter((id) => !stickers[id].set)],
+  ];
   return (
     <Sheet title="Sticker book" sub={`${have} of ${stickerIds.length} collected`} onClose={onClose}>
-      <ul className="book">
-        {stickerIds.map((id) => {
-          const count = save.stickers[id] ?? 0;
-          return (
-            <li key={id} className={count ? 'got' : 'missing'}>
-              {count ? <Sticker id={id} /> : <span className="slot" aria-label="Not collected yet" />}
-              <span className="small">{count ? stickers[id].name : 'Soon'}{count > 1 ? `, ${count}` : ''}</span>
-            </li>
-          );
-        })}
-      </ul>
+      {sets.map(([name, ids]) => (
+        <section key={name} className="book-set">
+          <h3>{name} <span className="small">{ids.filter((id) => save.stickers[id]).length} of {ids.length}</span></h3>
+          <ul className="book">
+            {ids.map((id) => {
+              const count = save.stickers[id] ?? 0;
+              return (
+                <li key={id} className={count ? 'got' : 'missing'}>
+                  {count ? <Sticker id={id} /> : <span className="slot" aria-label="Not collected yet" />}
+                  <span className="small">{count ? stickers[id].name : 'Soon'}{count > 1 ? `, ${count}` : ''}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </Sheet>
   );
 }
@@ -113,7 +122,7 @@ export function StampCard({ save, onClose }: { save: Save; onClose: () => void }
   );
 }
 
-const drinkOf = (day: { drink: string; drinkId?: string }) => drinks.find((d) => d.id === day.drinkId) ?? drinks.find((d) => d.name === day.drink);
+const drinkOf = (day: { drink: string; drinkId?: string }) => allDrinks.find((d) => d.id === day.drinkId) ?? allDrinks.find((d) => d.name === day.drink);
 
 export function Album({ save, onClose }: { save: Save; onClose: () => void }) {
   const days = Object.entries(save.days).sort(([a], [b]) => (a < b ? 1 : -1));
@@ -165,7 +174,7 @@ export function Reply({ note, current, onSave, onClose }: { note: string; curren
   return (
     <Sheet title="Reply to Nini" sub="Pick one, or write your own" onClose={onClose}>
       <div className="chips">
-        {quickReplies.map((q) => (
+        {(now().getMonth() === 11 ? [...winterReplies, ...quickReplies] : quickReplies).map((q) => (
           <button key={q} type="button" className={'btn soft' + (clean === q ? ' on' : '')} aria-pressed={clean === q} onClick={() => { setText(q); setState('idle'); }}>{q}</button>
         ))}
       </div>

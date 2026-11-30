@@ -87,6 +87,54 @@ export function LatteArt({ id, foam, liquid }: { id: ArtId; foam: string; liquid
       </g>
     );
   if (id === 'sugarheart') return <path className="f-pink-deep" transform="scale(1.800) translate(0 -2)" d={HEART} />;
+  if (id === 'tree')
+    return (
+      <g style={f}>
+        <path d="M0 -54L-22 -20H22Z" /><path d="M0 -34L-32 6H32Z" /><path d="M0 -12L-42 34H42Z" />
+        <rect x="-6" y="34" width="12" height="14" rx="3" />
+      </g>
+    );
+  if (id === 'snowflake')
+    return (
+      <g className="s" style={{ stroke: `var(--${foam})` }} strokeWidth="7">
+        {[0, 60, 120].map((r) => <path key={r} transform={`rotate(${r})`} d="M0 -48V48M-12 -38L0 -26L12 -38M-12 38L0 26L12 38" />)}
+      </g>
+    );
+  if (id === 'star') return <polygon style={f} points="0,-48 13,-17 47,-15 21,7 29,40 0,22 -29,40 -21,7 -47,-15 -13,-17" />;
+  if (id === 'cinnamon')
+    return (
+      <>
+        <g style={{ fill: 'var(--cinnamon)' }} opacity=".75">
+          {Array.from({ length: 40 }, (_, i) => {
+            const a = i * 2.4;
+            const r = 11 * Math.sqrt(i + 0.500);
+            return <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={i % 3 === 0 ? 2.800 : 2} />;
+          })}
+        </g>
+        <g transform="rotate(-30)"><rect style={{ fill: 'var(--cinnamon)' }} x="-48" y="-7" width="96" height="14" rx="7" /><path className="s" style={{ stroke: 'var(--gingerbread)' }} strokeWidth="2" d="M-44 0H44" /></g>
+      </>
+    );
+  if (id === 'candycane')
+    return (
+      <>
+        <g className="f-white">{[[-30, -10], [24, 18], [-8, 30], [30, -26], [-34, 22], [6, -36]].map(([x, y], i) => <rect key={i} x={x - 6} y={y - 5} width="12" height="10" rx="3" transform={`rotate(${i * 50} ${x} ${y})`} />)}</g>
+        <g style={{ fill: 'var(--berry)' }}>{[[-14, 8], [14, -8], [36, 4], [-22, -30], [18, 38]].map(([x, y], i) => <rect key={i} x={x - 6} y={y - 5} width="12" height="10" rx="3" transform={`rotate(${i * 70} ${x} ${y})`} />)}</g>
+        <path className="s s-white" strokeWidth="11" d="M-4 44V-14a16 16 0 0 1 32 0" />
+        <path className="s" style={{ stroke: 'var(--berry)' }} strokeWidth="11" strokeDasharray="8 10" d="M-4 44V-14a16 16 0 0 1 32 0" />
+      </>
+    );
+  if (id === 'gingerman')
+    return (
+      <g>
+        <g style={{ fill: 'var(--gingerbread)' }}>
+          <circle cy="-26" r="14" /><rect x="-15" y="-14" width="30" height="34" rx="12" />
+          <rect x="-34" y="-12" width="24" height="12" rx="6" transform="rotate(-20 -22 -6)" /><rect x="10" y="-12" width="24" height="12" rx="6" transform="rotate(20 22 -6)" />
+          <rect x="-16" y="12" width="13" height="30" rx="6" transform="rotate(12 -10 26)" /><rect x="3" y="12" width="13" height="30" rx="6" transform="rotate(-12 10 26)" />
+        </g>
+        <g className="f-white"><circle cx="-5" cy="-28" r="2.400" /><circle cx="5" cy="-28" r="2.400" /><circle cy="-4" r="2.600" /><circle cy="6" r="2.600" /></g>
+        <path className="s s-white" strokeWidth="2.200" d="M-5 -20q5 4 10 0" />
+      </g>
+    );
   if (id === 'heart') return <path style={f} transform="scale(3.300) translate(0 -2)" d={HEART} />;
   if (id === 'tulip')
     return (

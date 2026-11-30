@@ -8,9 +8,10 @@ const WINDOW = 'M40 360V195a85 85 0 0 1 170 0V360Z';
 // taller and wider screens simply show more of the room.
 export type NiniState = 'in' | 'here' | 'out' | 'gone';
 
-type Props = { time: TimeOfDay; nini: NiniState; decor: string[]; mood: Mood; sparkle?: boolean; cup?: string; onPet?: () => void };
+export type Tree = { ornaments: number[]; star: boolean; onOpen: () => void };
+type Props = { time: TimeOfDay; nini: NiniState; decor: string[]; mood: Mood; sparkle?: boolean; cup?: string; tree?: Tree; onPet?: () => void };
 
-export function ShopArt({ time, nini, decor, mood, sparkle, cup, onPet }: Props) {
+export function ShopArt({ time, nini, decor, mood, sparkle, cup, tree, onPet }: Props) {
   const [pets, setPets] = useState(0);
   const asleep = time === 'night' && pets === 0;
   const pet = () => {
@@ -66,7 +67,8 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, onPet }: Props)
       <ellipse className="f-ink" cx="197" cy="334" rx="5" ry="10" transform="rotate(12 197 334)" />
       {asleep ? <path className="s s-ink" strokeWidth="1.600" d="M202 328q3 2 6 0" /> : <circle className="f-ink" cx="205" cy="327" r="1.700" />}
       {asleep && <text className="label zzz" x="214" y="312">z z</text>}
-      {mood.festive && <><path className="f-pink-deep" d="M194 322l9-20 8 19Z" /><circle className="f-sun" cx="203" cy="301" r="3.500" /></>}
+      {(mood.festive === 'birthday' || mood.festive === 'newyear') && <><path className="f-pink-deep" d="M194 322l9-20 8 19Z" /><circle className="f-sun" cx="203" cy="301" r="3.500" /></>}
+      {mood.cozy && mood.festive !== 'birthday' && <Beanie />}
       {sparkle && <path className="f-sun sparkle" d="M176 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" />}
       {pets > 0 && (
         <g className="woof" key={pets}>
@@ -124,6 +126,13 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, onPet }: Props)
             <path className="f-wood" d="M170 480v-50q0-32 36-38h52q36 6 36 38v50Z" />
             <path className="f-cream" d="M218 394l14 34 14-34Z" />
             <rect className="f-cream" x="220" y="370" width="24" height="26" rx="8" />
+            {mood.cozy && (
+              <g className="f-berry">
+                <rect x="212" y="371" width="40" height="14" rx="7" />
+                <rect x="236" y="379" width="12" height="34" rx="5" transform="rotate(-8 242 379)" />
+                <path className="s s-white" strokeWidth="1.600" opacity=".6" d="M237 400h11M237 405h11" transform="rotate(-8 242 379)" />
+              </g>
+            )}
             <circle className="f-skin" cx="232" cy="346" r="24" />
             <g className="f-hair"><circle cx="213" cy="328" r="11" /><circle cx="225" cy="319" r="12" /><circle cx="240" cy="319" r="12" /><circle cx="251" cy="328" r="11" /><circle cx="220" cy="331" r="7" /><circle cx="232" cy="328" r="7.500" /><circle cx="244" cy="331" r="7" /></g>
             <circle className="f-ink" cx="223" cy="348" r="2.400" /><circle className="f-ink" cx="241" cy="348" r="2.400" />
@@ -191,11 +200,54 @@ export function ShopArt({ time, nini, decor, mood, sparkle, cup, onPet }: Props)
           <path className="f-white" d="M150 432h22l-3 26h-16Z" />
         </>
       )}
+      {tree ? <ChristmasTree {...tree} /> : <>
       <ellipse className="f-white" cx="340" cy="456" rx="40" ry="6" />
       <g className="f-bake"><ellipse cx="325" cy="446" rx="10" ry="8" /><ellipse cx="355" cy="446" rx="10" ry="8" /><ellipse cx="340" cy="442" rx="13" ry="11" /></g>
       <path className="f-white" opacity=".22" d="M304 454v-16a36 36 0 0 1 72 0v16Z" /><path className="s s-white" strokeWidth="3" opacity=".85" d="M304 454v-16a36 36 0 0 1 72 0v16" /><circle className="f-white" cx="340" cy="399" r="5" />
+      </>}
 
       {(time === 'morning' || time === 'day') && <path className="f-sun beam" opacity=".17" d="M50 371H215L520 1060H270Z" />}
     </svg>
+  );
+}
+
+// Tchipo's winter beanie, drawn to sit on his head in the shop window.
+export function Beanie() {
+  return (
+    <g>
+      <path className="f-berry" d="M191 321a11 11 0 0 1 22 0Z" />
+      <rect className="f-white" x="189" y="318" width="26" height="6" rx="3" />
+      <circle className="f-white" cx="202" cy="308" r="4.500" />
+    </g>
+  );
+}
+
+// Where each of the 24 advent ornaments hangs: rows from the top of the tree down.
+const ROWS: [number, number][] = [[358, 1], [370, 2], [382, 3], [394, 3], [406, 4], [418, 5], [430, 6]];
+const SPOTS = ROWS.flatMap(([y, count], row) => {
+  const hw = Math.min(34, 5 + (y - 350) * 0.4);
+  return Array.from({ length: count }, (_, i) => [342 + (count === 1 ? 0 : -hw + (2 * hw * i) / (count - 1)) + (row % 2 ? 2 : -2), y] as const);
+});
+// Spread the ornaments over the tree in this order, so it fills evenly as December goes on.
+const FILL = [12, 5, 19, 1, 15, 8, 22, 3, 17, 10, 0, 20, 6, 13, 23, 2, 9, 16, 4, 21, 11, 18, 7, 14];
+// Same colours, in the same order, as the doors of the advent calendar.
+const ORNAMENT = ['f-pink-deep', 'f-sun', 'f-white', 'f-berry', 'f-ube', 'f-pink'];
+
+// The little tree on the counter. It fills up with one ornament per advent door.
+function ChristmasTree({ ornaments, star, onOpen }: Tree) {
+  return (
+    <g className="tree" role="button" tabIndex={0} aria-label="Open the advent calendar" onClick={onOpen} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen()}>
+      <rect x="296" y="320" width="92" height="140" fill="transparent" />
+      <rect className="f-pink-deep" x="328" y="436" width="28" height="20" rx="4" />
+      <rect className="f-wood" x="338" y="428" width="8" height="10" />
+      <path className="f-matcha-deep" d="M342 372L302 438H382Z" />
+      <path className="f-matcha" d="M342 352L310 404H374Z" />
+      <path className="f-matcha-deep" d="M342 336L318 376H366Z" />
+      <path className="s s-cream" strokeWidth="1.600" opacity=".7" d="M320 372q22 10 44 0M312 404q30 12 60 0M306 436q36 10 72 0" />
+      {ornaments.slice(0, 24).map((door, i) => (
+        <circle key={door} className={ORNAMENT[door % ORNAMENT.length] + ' ornament'} cx={SPOTS[FILL[i]][0]} cy={SPOTS[FILL[i]][1]} r="4" />
+      ))}
+      <polygon className={star ? 'f-sun star-on' : 'f-cream-deep'} points="342,320 345,328 353,329 347,334 349,342 342,338 335,342 337,334 331,329 339,328" />
+    </g>
   );
 }

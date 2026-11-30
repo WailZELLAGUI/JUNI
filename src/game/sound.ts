@@ -91,7 +91,7 @@ function bark(c: AudioContext, at: number, pitch: number) {
   breath.start(t);
 }
 
-export type Sound = 'plop' | 'ding' | 'chime' | 'bell' | 'woof' | 'pop';
+export type Sound = 'plop' | 'ding' | 'chime' | 'bell' | 'jingle' | 'woof' | 'pop';
 
 export function play(name: Sound) {
   if (!enabled) return;
@@ -108,6 +108,7 @@ export function play(name: Sound) {
     tone(c, 1568, 1568, 0, 0.6, 0.06, 'triangle');
     tone(c, 2093, 2093, 0.16, 0.7, 0.05, 'triangle');
   }
+  if (name === 'jingle') [0, 0.07, 0.14, 0.32, 0.39, 0.46].forEach((at, i) => tone(c, 2637 + (i % 3) * 180, 2400, at, 0.18, 0.035, 'triangle'));
   if (name === 'woof') {
     bark(c, 0, 1);
     bark(c, 0.19, 1.12);

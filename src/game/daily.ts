@@ -1,5 +1,5 @@
-import { notes, specials } from '../content/messages';
-import { drinks, type Drink } from '../content/drinks';
+import { notes, specials, winterNotes } from '../content/messages';
+import { drinks, winterMenu, type Drink } from '../content/drinks';
 import { stickerIds } from '../art/stickers';
 import type { Save } from './storage';
 
@@ -59,18 +59,21 @@ function shuffled<T>(items: T[], seed: number): T[] {
   return out;
 }
 
-export type Mood = { rain: boolean; snow: boolean; festive: 'christmas' | 'birthday' | 'newyear' | null; lucky: boolean };
+export type Mood = { rain: boolean; snow: boolean; festive: 'christmas' | 'birthday' | 'newyear' | null; lucky: boolean; cozy: boolean };
+
+// December is winter at JUNI: snow every day, the winter menu, the tree and the advent calendar.
+export const isDecember = (key: string) => key.slice(5, 7) === '12';
 
 // The weather outside the window, the season, and whether Tchipo has found something today.
 export function moodFor(key: string): Mood {
   const n = dayNumber(key);
   const [, m, d] = key.split('-').map(Number);
   const md = key.slice(5);
-  const festive = md === '10-06' || md === '12-23' ? 'birthday' : m === 12 && d >= 18 && d <= 26 ? 'christmas' : md === '01-01' ? 'newyear' : null;
+  const festive = md === '10-06' || md === '12-23' ? 'birthday' : m === 12 ? 'christmas' : md === '01-01' ? 'newyear' : null;
   const winter = m === 12 || m === 1 || m === 2;
-  const snow = festive === 'christmas' || (winter && rng(n * 7 + 3)() < 0.3);
+  const snow = m === 12 || (winter && rng(n * 7 + 3)() < 0.3);
   const rain = !snow && !festive && rng(n * 11 + 1)() < 0.2;
-  return { rain, snow, festive, lucky: rng(n * 13 + 5)() < 0.3 };
+  return { rain, snow, festive, lucky: rng(n * 13 + 5)() < 0.3, cozy: m === 12 };
 }
 
 // The sticker Tchipo brings on a lucky day: one Juju does not have yet, if any are left.
@@ -85,20 +88,21 @@ export function planFor(key: string, save: Save): Plan {
   const n = dayNumber(key);
   const special = specials[key.slice(5)];
   // The menu runs in one fixed shuffled order, so the same drink never comes twice in a row.
-  const drink = shuffled(drinks, 97)[n % drinks.length];
-  const order = special?.order ?? drink.orders[Math.floor(n / drinks.length) % drink.orders.length];
+  const menu = isDecember(key) ? winterMenu : drinks;
+  const drink = isDecember(key) ? menu[(n - dayNumber(key.slice(0, 4) + '-12-01')) % menu.length] : shuffled(menu, 97)[n % menu.length];
+  const order = special?.order ?? drink.orders[Math.floor(n / menu.length) % drink.orders.length];
 
   const seen = new Set(Object.entries(save.days).filter(([k]) => k !== key).map(([, d]) => d.note));
-  const pool = shuffled(Object.values(notes).flat(), 2311);
-  const start = n % pool.length;
-  let note = pool[start];
-  for (let i = 0; i < pool.length; i++) {
-    const candidate = pool[(start + i) % pool.length];
-    if (!seen.has(candidate)) {
-      note = candidate;
-      break;
+  const unseen = (pool: string[]) => {
+    const start = n % pool.length;
+    for (let i = 0; i < pool.length; i++) {
+      const candidate = pool[(start + i) % pool.length];
+      if (!seen.has(candidate)) return candidate;
     }
-  }
+    return undefined;
+  };
+  const pool = shuffled(Object.values(notes).flat(), 2311);
+  const note = (isDecember(key) ? unseen(shuffled(winterNotes, 1224)) : undefined) ?? unseen(pool) ?? pool[n % pool.length];
 
   const order2 = shuffled(stickerIds, 611);
   const sticker = order2.find((id) => !save.stickers[id]) ?? order2[n % order2.length];

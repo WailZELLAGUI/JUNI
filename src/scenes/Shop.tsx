@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShopArt, type NiniState } from '../art/ShopArt';
+import { ShopArt, type NiniState, type Tree } from '../art/ShopArt';
 import { Sticker, stickers } from '../art/stickers';
 import { longDate, type Mood, type Plan, type TimeOfDay } from '../game/daily';
 import { play, setSound, soundLevel, type Level } from '../game/sound';
@@ -23,6 +23,7 @@ type Props = {
   decor: string[];
   // Set while Nini is tasting the drink Juju just served.
   sip?: { line: string; color: string };
+  tree?: Tree;
   // Tchipo's find for today, if he has one and it has not been collected.
   bonus?: string;
   found?: string;
@@ -33,18 +34,18 @@ type Props = {
   onOpen: (sheet: SheetId) => void;
 };
 
-export function Shop({ plan, time, mood, served, nini, decor, sip, bonus, found, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
+export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, found, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
   const [sound, setSoundState] = useState<Level>(soundLevel);
   // The door bell, as Nini reaches the counter.
   useEffect(() => {
     if (served || sip) return;
-    const t = setTimeout(() => play('bell'), 1900);
+    const t = setTimeout(() => play(mood.cozy ? 'jingle' : 'bell'), 1900);
     return () => clearTimeout(t);
-  }, [served, sip]);
+  }, [served, sip, mood.cozy]);
 
   return (
     <div className="scene shop">
-      <ShopArt time={time} nini={sip ? 'here' : nini} decor={decor} mood={mood} sparkle={!!bonus} cup={sip?.color} onPet={onPet} />
+      <ShopArt time={time} nini={sip ? 'here' : nini} decor={decor} mood={mood} sparkle={!!bonus} cup={sip?.color} tree={tree} onPet={onPet} />
       <h1 className="mark">JUNI</h1>
       <button
         type="button"

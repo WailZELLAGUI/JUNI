@@ -16,7 +16,16 @@ export const reactions: Record<string, string> = {
   marshmallows: 'Marshmallows. I am never leaving this shop.',
   cocoa: 'A dusting of cocoa. Very fancy, chef.',
   sugarheart: 'A sugar heart. I am keeping this one.',
+  tree: 'A little Christmas tree in my cup. Best present so far.',
+  snowflake: 'A snowflake. Unique, like you.',
+  star: 'A star, for the girl who lights up my December.',
+  cinnamon: 'Cinnamon. Now the whole shop smells like Christmas.',
+  candycane: 'Candy cane on top. Santa would be jealous.',
+  gingerman: 'A gingerbread man. I will name him Tchipo the second.',
 };
 
 // Quick replies Juju can send back after reading a note.
 export const quickReplies = ['I love you too', 'You made my morning', 'Come and get a kiss', 'I miss you too', 'You are the sweetest'];
+
+// Replies offered in December, alongside the usual ones.
+export const winterReplies = ['Merry Christmas, my love', 'Come and keep me warm', 'You are my favourite gift'];

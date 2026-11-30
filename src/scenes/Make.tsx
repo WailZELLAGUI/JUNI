@@ -6,7 +6,7 @@ import { play, startPour, stopPour } from '../game/sound';
 const PRAISE = ['Perfect', 'Just right', 'Lovely', 'So good', 'Beautiful', 'Smooth'];
 const HOLD_LABEL: Record<string, string> = { pour: 'Hold to pour', brew: 'Hold to brew', steam: 'Hold to steam', blend: 'Hold to blend' };
 // Toppings are stacked in this order, whatever order they were picked in.
-const STACK: ArtId[] = ['cream', 'berries', 'mango', 'marshmallows', 'mint', 'drizzle', 'cocoa', 'sprinkles', 'sugarheart'];
+const STACK: ArtId[] = ['cream', 'berries', 'mango', 'marshmallows', 'gingerman', 'mint', 'drizzle', 'cocoa', 'cinnamon', 'candycane', 'sprinkles', 'sugarheart'];
 const fill = (token: string) => ({ fill: `var(--${token})` });
 const GLASS_H = 190;
 const FLOOR_Y = 448;
@@ -65,6 +65,8 @@ function Piece({ item, x, y, r = 0 }: { item: Item; x: number; y: number; r?: nu
 // The thing that falls in when an ingredient is added.
 function Drop({ item, color, fall }: { item: Item; color: string; fall: number }) {
   const style = { ['--fall' as string]: `${fall}px` };
+  if (item === 'syrup')
+    return <path className="drop" style={{ ...style, ...fill(color) }} d="M195 124c-7 12-12 18-12 25a12 12 0 0 0 24 0c0-7-5-13-12-25Z" />;
   if (item === 'powder')
     return (
       <g className="drop" style={{ ...style, ...fill(color) }}>
