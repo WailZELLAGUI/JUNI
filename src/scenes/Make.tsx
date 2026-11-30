@@ -52,6 +52,20 @@ function contents(drink: Drink, index: number, progress: number) {
 function Piece({ item, x, y, r = 0 }: { item: Item; x: number; y: number; r?: number }) {
   if (item === 'mango') return <rect style={fill('mango')} x={x - 14} y={y - 14} width="28" height="28" rx="7" transform={`rotate(${r} ${x} ${y})`} />;
   if (item === 'ice') return <rect className="f-white ice" x={x - 16} y={y - 16} width="32" height="32" rx="8" transform={`rotate(${r} ${x} ${y})`} />;
+  if (item === 'banana')
+    return (
+      <g transform={`translate(${x} ${y}) rotate(${r})`}>
+        <circle style={fill('banana')} r="14" /><circle style={fill('banana-milk')} r="10" />
+        <g style={fill('hazelnut')}><circle cx="-3" cy="-2" r="1.400" /><circle cx="3" cy="-1" r="1.400" /><circle cx="0" cy="3" r="1.400" /></g>
+      </g>
+    );
+  if (item === 'peach') return <path style={fill('peach')} transform={`translate(${x} ${y}) rotate(${r})`} d="M-16 6a16 16 0 0 1 32 0q-16-8-32 0Z" />;
+  if (item === 'blueberry')
+    return (
+      <g style={fill('blueberry')} transform={`translate(${x} ${y}) rotate(${r})`}>
+        <circle cx="-7" cy="3" r="7" /><circle cx="7" cy="4" r="7" /><circle cx="0" cy="-7" r="7" />
+      </g>
+    );
   if (item === 'strawberry')
     return (
       <g transform={`translate(${x} ${y}) rotate(${r})`}>
@@ -103,7 +117,7 @@ function Pourer({ from, color }: { from: 'pitcher' | 'bowl' | 'blender'; color: 
   );
 }
 
-export function Make({ drink, forName = 'Nini', onServe }: { drink: Drink; forName?: string; onServe: (art: string, strokes: string[]) => void }) {
+export function Make({ drink, forName = 'Nini', serveLabel, onServe }: { drink: Drink; forName?: string; serveLabel?: string; onServe: (art: string, strokes: string[]) => void }) {
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [holding, setHolding] = useState(false);
@@ -115,6 +129,9 @@ export function Make({ drink, forName = 'Nini', onServe }: { drink: Drink; forNa
   const last = useRef<{ x: number; y: number } | null>(null);
 
   const step = drink.steps[index];
+  // Matcha or hojicha: the colours of whatever is whisked in the bowl.
+  const bowlTea = drink.steps.find((s) => s.kind === 'scoop' && s.into === 'bowl');
+  const tea = bowlTea && bowlTea.kind === 'scoop' && bowlTea.color === 'hojicha' ? { pale: 'hojicha-milk', deep: 'hojicha', mid: 'hojicha' } : { pale: 'matcha-pale', deep: 'matcha-deep', mid: 'matcha' };
   const complete = progress >= 1;
   const { glass, bowl, blender } = contents(drink, index, progress);
 
@@ -378,12 +395,12 @@ export function Make({ drink, forName = 'Nini', onServe }: { drink: Drink; forNa
                   </>
                 ) : (
                   <>
-                    <circle className="f-matcha-pale" cx="195" cy="330" r="110" opacity={step.kind === 'whisk' ? 1 : 0} />
-                    <g className="f-matcha-deep" opacity={1 - bowl.whisked}>
+                    <circle style={fill(tea.pale)} cx="195" cy="330" r="110" opacity={step.kind === 'whisk' ? 1 : 0} />
+                    <g style={fill(tea.deep)} opacity={1 - bowl.whisked}>
                       {[[170, 312, 34], [224, 342, 30], [188, 362, 22]].slice(0, step.kind === 'whisk' ? 3 : bowl.scoops + (bowl.scoops ? 1 : 0)).map(([x, cy, r], i) => <circle className="pop" key={i} cx={x} cy={cy} r={r} />)}
                     </g>
-                    <circle className="f-matcha" cx="195" cy="330" r="110" opacity={bowl.whisked} />
-                    <g className="f-matcha-pale" opacity=".8">
+                    <circle style={fill(tea.mid)} cx="195" cy="330" r="110" opacity={bowl.whisked} />
+                    <g style={fill(tea.pale)} opacity=".8">
                       {Array.from({ length: Math.round(bowl.whisked * 18) }, (_, i) => {
                         const a = i * 2.4;
                         const r = 20 * Math.sqrt(i + 1);
@@ -492,7 +509,7 @@ export function Make({ drink, forName = 'Nini', onServe }: { drink: Drink; forNa
               </button>
             </div>
             <button type="button" className="btn" disabled={!picks.length && !strokes.length} onClick={() => onServe([...(step.multi ? STACK.filter((id) => picks.includes(id)) : picks), ...(strokes.length ? ['drawn'] : [])].join('+'), strokes)}>
-              Serve it to {forName}
+              {serveLabel ?? `Serve it to ${forName}`}
             </button>
           </>
         )}

@@ -128,14 +128,15 @@ export function StampCard({ save, onClose }: { save: Save; onClose: () => void }
 const drinkOf = (day: { drink: string; drinkId?: string }, save: Save) => day.drinkId === 'custom' && save.custom ? customDrink(save.custom) : allDrinks.find((d) => d.id === day.drinkId) ?? allDrinks.find((d) => d.name === day.drink);
 
 export function Album({ save, onInvent, onClose }: { save: Save; onInvent: () => void; onClose: () => void }) {
+  const fresh = !save.seen?.invent;
   const days = Object.entries(save.days).sort(([a], [b]) => (a < b ? 1 : -1));
   return (
     <Sheet title="Drink album" sub={days.length === 1 ? '1 drink made for Nini' : `${days.length} drinks made for Nini`} onClose={onClose}>
       <div className="invent-card">
         {save.custom && <MiniCup drink={customDrink(save.custom)} art={save.custom.iced ? 'cream' : 'heart'} />}
         <div>
-          <strong>{save.custom ? save.custom.name : 'Your own drink'}</strong>
-          <p className="small">{save.custom ? 'On the menu. Nini orders it every few days.' : 'Invent a drink, and Nini will start ordering it.'}</p>
+          <strong>{save.custom ? save.custom.name : 'Your own drink'}{fresh && <span className="new">New</span>}</strong>
+          <p className="small">{save.custom ? 'On the menu. Nini orders it every few days.' : 'Invent a drink, taste test it, and Nini will start ordering it.'}</p>
         </div>
         <button type="button" className="btn soft" onClick={onInvent}>{save.custom ? 'Change it' : 'Invent one'}</button>
       </div>

@@ -70,6 +70,21 @@
   --rose: #e98ea4;
   --rose-milk: #f3c6cf;
   --honey: #e9b949;
+  /* drink inventor */
+  --vanilla: #f3e2b5;
+  --hazelnut: #a5703f;
+  --hojicha: #8a5a3c;
+  --hojicha-milk: #c9a58a;
+  --white-choc-milk: #f2e7d6;
+  --banana: #f3dc7a;
+  --banana-milk: #f6e9b5;
+  --peach-milk: #f8cfb5;
+  --blueberry: #5b6fb8;
+  --blueberry-milk: #c7c2e6;
+  --oat: #efe3cc;
+  --almond: #f1e6d8;
+  --coconut: #fbf8f1;
+  --soy: #f3ecd8;
   --steel: #d5d6cf;
   --caramel: #c98a3c;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
@@ -209,6 +224,22 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 .invent-cup { width: 34cqw; justify-self: center; }
 .btn.soft:disabled { opacity: .4; }
 
+/* new things, taste tests */
+.dotted { position: relative; }
+.dot { position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--berry); box-shadow: 0 0 0 2px var(--cream); }
+.new { display: inline-block; margin-left: 2cqw; padding: 0 2cqw; border-radius: 99px; background: var(--berry); color: var(--white); font-size: 3cqw; vertical-align: middle; }
+.surprise { justify-self: center; }
+.invent-actions { display: flex; gap: 2.600cqw; justify-content: center; flex-wrap: wrap; }
+.taste { gap: 3.400cqw; }
+.taste-cup { width: 30cqw; }
+.taste .note-card { gap: 1.800cqw; }
+.stars { color: var(--sun); font-size: 6cqw; letter-spacing: .1em; line-height: 1; }
+.taste-text { font-family: var(--font-note); font-size: 5.800cqw; line-height: 1.1; }
+.meters { display: grid; gap: 1.600cqw; margin-top: 1cqw; }
+.meters li { display: grid; grid-template-columns: 22cqw minmax(0, 1fr); gap: 2cqw; align-items: center; }
+.bar { height: 2.400cqw; border-radius: 99px; background: var(--cream); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--pink-deep); transform-origin: left; }
+
 /* the advent calendar */
 .advent { background: var(--wall); display: grid; align-content: center; justify-items: center; gap: 4cqw; padding: 0 7cqw; box-shadow: 0 0 0 100vmax var(--wall); }
 .advent-head { text-align: center; display: grid; gap: 1cqw; }
@@ -325,6 +356,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
   .star-on { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
   .door.today:not(.open) { animation: nudge 1.6s ease-in-out infinite; }
   .door.open.on .bauble { animation: pop .45s var(--ease) both; }
+  .dot { animation: twinkle 1.6s ease-in-out infinite; }
+  .bar span { animation: grow .9s .4s var(--ease) both; }
   .hi { animation: hi .5s 2.1s var(--ease) both; }
   .twinkle circle { animation: twinkle 2.4s ease-in-out infinite; }
   .twinkle circle:nth-child(2n) { animation-delay: -1.2s; }
@@ -361,3 +394,4 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; t
 @keyframes nudge { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 @keyframes drift { to { transform: translate(-30px, 110px); } }
 @keyframes driftwide { to { transform: translate(-40px, 130px); } }
+@keyframes grow { from { transform: scaleX(0); } }

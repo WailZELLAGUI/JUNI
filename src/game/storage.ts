@@ -15,6 +15,8 @@ export type Save = {
   wishes?: Record<string, string[]>;
   // Days Tchipo got his puppuccino.
   visits?: Record<string, string>;
+  // New things Juju has already noticed, so their red dot goes away.
+  seen?: Record<string, boolean>;
 };
 
 const KEY = 'juni.save.v1';

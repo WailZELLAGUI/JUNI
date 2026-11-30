@@ -29,6 +29,8 @@ type Props = {
   found?: { id: string; text: string };
   // Tchipo is waiting for his puppuccino.
   visitor?: boolean;
+  // A red dot on the album until Juju has looked at the new drink inventor.
+  albumNew?: boolean;
   onVisit: () => void;
   onPet: () => void;
   onSkip?: () => void;
@@ -37,7 +39,7 @@ type Props = {
   onOpen: (sheet: SheetId) => void;
 };
 
-export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, found, visitor, onVisit, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
+export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, found, visitor, albumNew, onVisit, onPet, onSkip, onStart, onReadNote, onOpen }: Props) {
   const [sound, setSoundState] = useState<Level>(soundLevel);
   // The door bell, as Nini reaches the counter.
   useEffect(() => {
@@ -109,7 +111,9 @@ export function Shop({ plan, time, mood, served, nini, decor, sip, tree, bonus, 
 
           <div className="shelf-nav">
             <button type="button" className="btn soft" onClick={() => onOpen('letters')}>Letters</button>
-            <button type="button" className="btn soft" onClick={() => onOpen('album')}>Album</button>
+            <button type="button" className="btn soft dotted" onClick={() => onOpen('album')}>
+              Album{albumNew && <span className="dot" aria-label="Something new" />}
+            </button>
             <button type="button" className="btn soft" onClick={() => onOpen('stickers')}>Stickers</button>
             <button type="button" className="btn soft" onClick={() => onOpen('stamps')}>Stamps</button>
           </div>

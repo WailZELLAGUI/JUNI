@@ -8,7 +8,7 @@ export type ArtId =
   | 'tree' | 'snowflake' | 'star' | 'cinnamon' | 'candycane' | 'gingerman';
 
 export type Vessel = 'glass' | 'bowl' | 'blender';
-export type Item = 'powder' | 'syrup' | 'strawberry' | 'mango' | 'ice';
+export type Item = 'powder' | 'syrup' | 'strawberry' | 'mango' | 'banana' | 'peach' | 'blueberry' | 'ice';
 
 export type Step =
   | { kind: 'scoop'; title: string; hint: string; button: string; into: Vessel; item: Item; color: string; count: number; amount: number }
@@ -191,56 +191,87 @@ export const seasonMenus: Record<Season, Drink[]> = {
   winter: byId(['chai-latte', 'matcha-latte', 'hot-chocolate', 'cappuccino', 'snowy-matcha', 'ube-latte', 'peppermint-mocha', 'mocha']),
 };
 
-// Juju's own drink. She picks the base, hot or iced, and a syrup, and gives it a name.
-export type Base = 'matcha' | 'coffee' | 'ube' | 'chocolate' | 'strawberry' | 'chai';
-export type Sweet = 'none' | 'caramel' | 'honey' | 'peppermint' | 'rose' | 'lavender';
-export type Custom = { name: string; base: Base; iced: boolean; sweet: Sweet };
+// Juju's own drink. She picks the base, the milk, hot or iced, a syrup and an
+// optional espresso shot, and gives it a name.
+export type Base = 'matcha' | 'hojicha' | 'coffee' | 'chai' | 'ube' | 'chocolate' | 'whitechoc' | 'strawberry' | 'mango' | 'banana' | 'peach' | 'blueberry';
+export type Milk = 'whole' | 'oat' | 'almond' | 'coconut' | 'soy';
+export type Sweet = 'none' | 'vanilla' | 'caramel' | 'hazelnut' | 'honey' | 'cinnamon' | 'gingerbread' | 'peppermint' | 'maple' | 'pumpkin' | 'rose' | 'lavender' | 'sakura';
+export type Custom = { name: string; base: Base; iced: boolean; sweet: Sweet; milk?: Milk; shot?: boolean };
 
-export const BASES: Record<Base, { label: string; mixed: string }> = {
-  matcha: { label: 'Matcha', mixed: 'matcha-milk' },
-  coffee: { label: 'Coffee', mixed: 'coffee-milk' },
-  ube: { label: 'Ube', mixed: 'ube-milk' },
-  chocolate: { label: 'Chocolate', mixed: 'cocoa-milk' },
-  strawberry: { label: 'Strawberry', mixed: 'straw-milk' },
-  chai: { label: 'Chai', mixed: 'chai-milk' },
+type BaseInfo = { label: string; mixed: string; color: string; kind: 'tea' | 'coffee' | 'powder' | 'fruit'; item?: Item };
+export const BASES: Record<Base, BaseInfo> = {
+  matcha: { label: 'Matcha', mixed: 'matcha-milk', color: 'matcha', kind: 'tea' },
+  hojicha: { label: 'Hojicha', mixed: 'hojicha-milk', color: 'hojicha', kind: 'tea' },
+  coffee: { label: 'Coffee', mixed: 'coffee-milk', color: 'coffee', kind: 'coffee' },
+  chai: { label: 'Chai', mixed: 'chai-milk', color: 'chai', kind: 'powder' },
+  ube: { label: 'Ube', mixed: 'ube-milk', color: 'ube', kind: 'powder' },
+  chocolate: { label: 'Chocolate', mixed: 'cocoa-milk', color: 'cocoa', kind: 'powder' },
+  whitechoc: { label: 'White chocolate', mixed: 'white-choc-milk', color: 'white-choc', kind: 'powder' },
+  strawberry: { label: 'Strawberry', mixed: 'straw-milk', color: 'straw', kind: 'fruit', item: 'strawberry' },
+  mango: { label: 'Mango', mixed: 'mango-milk', color: 'mango', kind: 'fruit', item: 'mango' },
+  banana: { label: 'Banana', mixed: 'banana-milk', color: 'banana', kind: 'fruit', item: 'banana' },
+  peach: { label: 'Peach', mixed: 'peach-milk', color: 'peach', kind: 'fruit', item: 'peach' },
+  blueberry: { label: 'Blueberry', mixed: 'blueberry-milk', color: 'blueberry', kind: 'fruit', item: 'blueberry' },
+};
+export const MILKS: Record<Milk, { label: string; color: string }> = {
+  whole: { label: 'Milk', color: 'milk' },
+  oat: { label: 'Oat', color: 'oat' },
+  almond: { label: 'Almond', color: 'almond' },
+  coconut: { label: 'Coconut', color: 'coconut' },
+  soy: { label: 'Soy', color: 'soy' },
 };
 export const SWEETS: Record<Sweet, { label: string; color: string }> = {
   none: { label: 'No syrup', color: 'milk' },
+  vanilla: { label: 'Vanilla', color: 'vanilla' },
   caramel: { label: 'Caramel', color: 'caramel' },
+  hazelnut: { label: 'Hazelnut', color: 'hazelnut' },
   honey: { label: 'Honey', color: 'honey' },
+  cinnamon: { label: 'Cinnamon', color: 'cinnamon' },
+  gingerbread: { label: 'Gingerbread', color: 'gingerbread' },
   peppermint: { label: 'Peppermint', color: 'peppermint' },
+  maple: { label: 'Maple', color: 'maple' },
+  pumpkin: { label: 'Pumpkin spice', color: 'pumpkin' },
   rose: { label: 'Rose', color: 'rose' },
   lavender: { label: 'Lavender', color: 'lavender' },
+  sakura: { label: 'Cherry blossom', color: 'sakura' },
 };
+// Warm fruit milk is not a thing. Fruit drinks are always iced.
+export const icedOnly = (base: Base) => BASES[base].kind === 'fruit';
+
+const customArt: ArtId[] = ['heart', 'rosetta', 'tulip', 'bear', 'flower', 'swirl'];
+const customTop: ArtId[] = ['cream', 'berries', 'mint', 'drizzle', 'sprinkles', 'sugarheart'];
 
 export function customDrink(c: Custom): Drink {
+  const b = BASES[c.base];
+  const milk = MILKS[c.milk ?? 'whole'];
+  const iced = c.iced || icedOnly(c.base);
+  const milkWord = milk.label === 'Milk' ? 'milk' : `${milk.label.toLowerCase()} milk`;
   const steps: Step[] = [];
-  const base: Record<Base, { steps: Step[]; amount: number }> = {
-    matcha: { steps: [scoop('Scoop the matcha', 'matcha-deep', 'bowl'), whisk], amount: 0.24 },
-    coffee: { steps: [brew], amount: 0.2 },
-    ube: { steps: [scoop('Add the ube', 'ube')], amount: 0.14 },
-    chocolate: { steps: [scoop('Add the cocoa', 'cocoa', 'glass', 2, 0.14)], amount: 0.14 },
-    strawberry: { steps: [fruit('Spoon in the strawberries', 'strawberry', 'glass')], amount: 0.2 },
-    chai: { steps: [scoop('Add the chai spice', 'chai', 'glass', 2, 0.12)], amount: 0.12 },
-  };
-  const b = base[c.base];
-  const matcha = c.base === 'matcha';
-  if (matcha) steps.push(...b.steps);
-  if (c.iced) steps.push(ice());
-  if (!matcha) steps.push(...b.steps);
-  const syrup = c.sweet !== 'none' ? 0.05 : 0;
-  if (syrup) steps.push(pump(`Add the ${SWEETS[c.sweet].label.toLowerCase()} syrup`, SWEETS[c.sweet].color));
-  const milk = Math.max(0.3, 0.78 - b.amount - syrup);
-  if (c.iced) steps.push(pour('Pour the cold milk', milk));
-  else steps.push(steam, pour('Pour the warm milk', milk));
-  if (matcha) steps.push(pour('Pour the matcha over', b.amount, 'matcha', 'bowl'));
+  let used = 0;
+
+  if (b.kind === 'tea') steps.push(scoop(`Scoop the ${b.label.toLowerCase()}`, b.kind === 'tea' && c.base === 'matcha' ? 'matcha-deep' : b.color, 'bowl'), { ...whisk, title: `Whisk the ${b.label.toLowerCase()}` } as Step);
+  if (iced) steps.push(ice());
+  if (b.kind === 'coffee') { steps.push(brew); used += 0.2; }
+  if (b.kind === 'powder') { steps.push(scoop(`Add the ${b.label.toLowerCase()}`, b.color, 'glass', 2, 0.14)); used += 0.14; }
+  if (b.kind === 'fruit') {
+    steps.push({ kind: 'scoop', title: `Spoon in the ${b.label.toLowerCase()}`, hint: 'Three spoonfuls, one tap each.', button: 'Add a spoonful', into: 'glass', item: b.item!, color: b.color, count: 3, amount: 0.2 });
+    used += 0.2;
+  }
+  if (c.shot && b.kind !== 'coffee') { steps.push({ kind: 'brew', title: 'Pull an espresso shot', hint: 'Press and hold while the shot runs.' }); used += 0.2; }
+  if (c.sweet !== 'none') { steps.push(pump(`Add the ${SWEETS[c.sweet].label.toLowerCase()} syrup`, SWEETS[c.sweet].color)); used += 0.05; }
+  if (b.kind === 'tea') used += 0.24;
+  const amount = Math.max(0.24, 0.8 - used);
+  if (iced) steps.push(pour(`Pour the cold ${milkWord}`, amount, milk.color));
+  else steps.push(steam, pour(`Pour the warm ${milkWord}`, amount, milk.color));
+  if (b.kind === 'tea') steps.push(pour(`Pour the ${b.label.toLowerCase()} over`, 0.24, b.color, 'bowl'));
   else steps.push(stir('Stir it together'));
-  steps.push(c.iced ? finish(['cream', 'berries', 'mint', 'drizzle', 'sprinkles', 'sugarheart']) : art);
+  steps.push(iced ? finish(customTop) : latteArt(customArt));
+
   const name = c.name.trim() || 'Juju special';
   return {
     id: 'custom',
     name,
-    mixed: BASES[c.base].mixed,
+    mixed: b.mixed,
     foam: 'milk',
     steps,
     orders: [
@@ -251,7 +282,47 @@ export function customDrink(c: Custom): Drink {
   };
 }
 
-export const allDrinks: Drink[] = [...drinks, ...winterDrinks, ...seasonalDrinks];
+const pickOf = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
+const NAME_A = ['Sunny', 'Cosy', 'Dreamy', 'Velvet', 'Midnight', 'Little', 'Cloud', 'Honey', 'Secret', 'Pink', 'Golden', 'Sleepy'];
+const NAME_B = ['kiss', 'hug', 'dream', 'cloud', 'whisper', 'morning', 'sparkle', 'swirl', 'crush', 'heart'];
+
+// A random recipe, for when Juju taps "Surprise me".
+export function surpriseDrink(): Custom {
+  const base = pickOf(Object.keys(BASES) as Base[]);
+  return {
+    name: `${pickOf(NAME_A)} ${pickOf(NAME_B)}`,
+    base,
+    iced: icedOnly(base) || Math.random() < 0.5,
+    milk: pickOf(Object.keys(MILKS) as Milk[]),
+    sweet: pickOf(Object.keys(SWEETS) as Sweet[]),
+    shot: BASES[base].kind !== 'coffee' && BASES[base].kind !== 'fruit' && Math.random() < 0.25,
+  };
+}
+
+// The taste test: always a success, with a few words about why.
+export function tasteNotes(c: Custom) {
+  const b = BASES[c.base];
+  const iced = c.iced || icedOnly(c.base);
+  const syrup = c.sweet !== 'none' ? SWEETS[c.sweet].label.toLowerCase() : '';
+  const milk = MILKS[c.milk ?? 'whole'].label;
+  const clamp = (n: number) => Math.max(8, Math.min(100, n));
+  const sweetness = clamp(20 + (syrup ? 40 : 0) + (b.kind === 'fruit' ? 20 : 0) + (['chocolate', 'whitechoc'].includes(c.base) ? 25 : 0));
+  const cosiness = clamp((iced ? 35 : 80) + (['cinnamon', 'gingerbread', 'pumpkin', 'maple', 'honey', 'vanilla'].includes(c.sweet) ? 20 : 0));
+  const energy = clamp(b.kind === 'coffee' ? 85 : b.kind === 'tea' ? 55 : 20 + (c.shot ? 60 : 0));
+  const lines = [
+    `${b.label}${syrup ? ` with ${syrup}` : ''} and ${milk.toLowerCase() === 'milk' ? 'milk' : milk.toLowerCase() + ' milk'}. A combination nobody has dared before. It works.`,
+    `Smooth, ${iced ? 'cold and bright' : 'warm and soft'}, with a finish that tastes a lot like a good morning.`,
+    `${b.label} lovers everywhere will be jealous. Nini wants one immediately.`,
+    `Somewhere a fancy cafe is wishing it had thought of this.`,
+    `${iced ? 'Clinking ice, ' : 'Gentle steam, '}${syrup ? `a little ${syrup}, ` : ''}and a lot of love. Perfect balance.`,
+  ];
+  const seed = (c.base.length * 7 + c.sweet.length * 3 + (c.milk ?? 'whole').length + (iced ? 1 : 0)) % lines.length;
+  return {
+    verdict: lines[seed],
+    second: lines[(seed + 2) % lines.length],
+    meters: [['Sweetness', sweetness], ['Cosiness', cosiness], ['Energy', energy], ['Love', 100]] as [string, number][],
+  };
+}
 
 // Tchipo's puppuccino, for his rare visits. Just milk and cream: no coffee for dogs.
 export const puppuccino: Drink = {
@@ -263,3 +334,5 @@ export const puppuccino: Drink = {
   ],
   orders: ['Woof.'],
 };
+
+export const allDrinks: Drink[] = [...drinks, ...winterDrinks, ...seasonalDrinks];

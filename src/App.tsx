@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CARD, rewards } from './content/rewards';
 import { reactions } from './content/reactions';
-import { puppuccino } from './content/drinks';
+import { customDrink, puppuccino, type Custom } from './content/drinks';
 import { valentineLetter } from './content/messages';
 import { StickerDefs } from './art/stickers';
 import { bonusSticker, dateKey, isDecember, moodFor, now, planFor, timeOfDay } from './game/daily';
@@ -14,9 +14,10 @@ import { Gift, Note } from './scenes/Note';
 import { Advent } from './scenes/Advent';
 import { Wishes } from './scenes/Wishes';
 import { Invent } from './ui/Invent';
+import { Taste } from './scenes/Taste';
 import { Album, LetterBox, Reply, StampCard, StickerBook, unlockedRewards } from './ui/Sheets';
 
-type Phase = 'home' | 'shop' | 'make' | 'sip' | 'note' | 'gift' | 'advent' | 'wishes' | 'pup';
+type Phase = 'home' | 'shop' | 'make' | 'sip' | 'note' | 'gift' | 'advent' | 'wishes' | 'pup' | 'taste' | 'tasted';
 
 // Adding ?reset to the link starts the shop from an empty save.
 if (new URLSearchParams(location.search).has('reset')) clear();
@@ -32,6 +33,9 @@ export function App() {
   const [leaving, setLeaving] = useState(false);
   const [found, setFound] = useState<{ id: string; text: string } | undefined>();
   const [giftIndex, setGiftIndex] = useState(0);
+  // The recipe being taste-tested, and how it came out.
+  const [draft, setDraft] = useState<Custom | undefined>();
+  const [tasted, setTasted] = useState<{ art: string; strokes: string[] } | undefined>();
   const [skip, setSkip] = useState(0);
   const [wakes, setWakes] = useState(0);
 
@@ -146,6 +150,7 @@ export function App() {
             bonus={bonus}
             found={found}
             visitor={visitDue}
+            albumNew={!save.seen?.invent}
             onVisit={() => setPhase('pup')}
             onPet={pet}
             onSkip={TESTING ? () => { setLeaving(false); setFound(undefined); setSkip((n) => n + 1); } : undefined}
@@ -162,6 +167,20 @@ export function App() {
         )}
         {phase === 'make' && <Make drink={plan.drink} onServe={serve} />}
         {phase === 'pup' && <Make drink={puppuccino} forName="Tchipo" onServe={servePup} />}
+        {phase === 'taste' && draft && (
+          <Make drink={customDrink(draft)} forName="your taste test" serveLabel="Taste it" onServe={(art, strokes) => { setTasted({ art, strokes }); setPhase('tasted'); play('chime'); }} />
+        )}
+        {phase === 'tasted' && draft && tasted && (
+          <Taste
+            recipe={draft}
+            art={tasted.art}
+            strokes={tasted.strokes}
+            onMenuAlready={JSON.stringify(save.custom) === JSON.stringify(draft)}
+            onMenu={() => { commit({ ...save, custom: draft }); play('chime'); setPhase('shop'); setSheet('album'); }}
+            onChange={() => { setPhase('shop'); setSheet('invent'); }}
+            onClose={() => setPhase('shop')}
+          />
+        )}
         {phase === 'note' && (
           <Note
             title={record?.title ?? plan.title}
@@ -194,8 +213,16 @@ export function App() {
       {sheet === 'letters' && <LetterBox save={save} onClose={closeSheet} />}
       {sheet === 'stickers' && <StickerBook save={save} onClose={closeSheet} />}
       {sheet === 'stamps' && <StampCard save={save} onClose={closeSheet} />}
-      {sheet === 'album' && <Album save={save} onInvent={() => setSheet('invent')} onClose={closeSheet} />}
-      {sheet === 'invent' && <Invent current={save.custom} onSave={(c) => commit({ ...save, custom: c })} onClose={closeSheet} />}
+      {sheet === 'album' && <Album save={save} onInvent={() => { if (!save.seen?.invent) commit({ ...save, seen: { ...save.seen, invent: true } }); setSheet('invent'); }} onClose={closeSheet} />}
+      {sheet === 'invent' && (
+        <Invent
+          current={save.custom}
+          draft={draft}
+          onSave={(c) => { setDraft(c); commit({ ...save, custom: c }); }}
+          onTaste={(c) => { setDraft(c); setTasted(undefined); setSheet(null); setPhase('taste'); }}
+          onClose={closeSheet}
+        />
+      )}
       {sheet === 'reply' && <Reply note={record?.note ?? plan.note} current={record?.reply} onSave={reply} onClose={closeSheet} />}
     </div>
   );
